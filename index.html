@@ -10,7 +10,7 @@
 
 <meta name="theme-color" content="#07101d">
 
-<title>Akkuş Gelecek V6</title>
+<title>Akkuş Gelecek V7</title>
 
 <style>
 
@@ -208,6 +208,12 @@ font-size:11px
 
 }
 
+.good{border-left:3px solid var(--green)}
+
+.warn{border-left:3px solid var(--yellow)}
+
+.danger{border-left:3px solid var(--red)}
+
 @media(max-width:500px){
 
 .grid{grid-template-columns:repeat(2,1fr)}
@@ -224,35 +230,19 @@ font-size:11px
 
 <div class="logo">AKKUŞ GELECEK</div>
 
-<div class="tag">V6 · Canlı Kripto + Teknik Analiz + 100X Radar</div>
+<div class="tag">V7 · Teknik Analiz + 100X Gerçekçilik Radar</div>
 
 </header>
 
 <nav>
 
-<button id="nDash" class="active" onclick="tab('dash')">
+<button id="nDash" class="active" onclick="tab('dash')">Ana Sayfa</button>
 
-Ana Sayfa
+<button id="nCrypto" onclick="tab('crypto')">₿ Kripto</button>
 
-</button>
+<button id="nRadar" onclick="tab('radar')">🔥 100X Radar</button>
 
-<button id="nCrypto" onclick="tab('crypto')">
-
-₿ Kripto
-
-</button>
-
-<button id="nRadar" onclick="tab('radar')">
-
-🔥 100X Radar
-
-</button>
-
-<button id="nBist" onclick="tab('bist')">
-
-🇹🇷 BIST
-
-</button>
+<button id="nBist" onclick="tab('bist')">🇹🇷 BIST</button>
 
 </nav>
 
@@ -266,12 +256,6 @@ Analizler yatırım tavsiyesi değildir. Veriler gecikmeli olabilir.
 
 <script>
 
-/* =========================================================
-
-   AKKUŞ GELECEK V6
-
-   ========================================================= */
-
 const app=document.getElementById("app");
 
 const BINANCE="https://api.binance.com/api/v3/";
@@ -282,11 +266,7 @@ const fmt=(x,d=2)=>{
 
 if(x===null||x===undefined||isNaN(x))return"-";
 
-return Number(x).toLocaleString("tr-TR",{
-
-maximumFractionDigits:d
-
-});
+return Number(x).toLocaleString("tr-TR",{maximumFractionDigits:d});
 
 };
 
@@ -330,99 +310,89 @@ u.searchParams.set(k,v);
 
 const r=await fetch(u);
 
-if(!r.ok)
-
-throw new Error("API "+r.status);
+if(!r.ok)throw new Error("API "+r.status);
 
 return r.json();
 
 }
 
-const binance=(path,p={})=>api(BINANCE,path,p);
+const binance=(p,x={})=>api(BINANCE,p,x);
 
-const gecko=(path,p={})=>api(GECKO,path,p);
+const gecko=(p,x={})=>api(GECKO,p,x);
 
-/* =========================================================
+/* =========================
 
-   TEKNİK ANALİZ
+   TEKNİK MOTOR
 
-   ========================================================= */
+========================= */
 
 function ema(a,n){
 
 const k=2/(n+1);
 
-let e=a[0];
-
-let out=[e];
+let e=a[0],o=[e];
 
 for(let i=1;i<a.length;i++){
 
 e=a[i]*k+e*(1-k);
 
-out.push(e);
+o.push(e);
 
 }
 
-return out;
+return o;
 
 }
 
 function rsi(a,n=14){
 
-let g=0;
+let g=0,l=0;
 
-let l=0;
-
-let out=Array(a.length).fill(50);
+let o=Array(a.length).fill(50);
 
 for(let i=1;i<a.length;i++){
 
-const d=a[i]-a[i-1];
+let d=a[i]-a[i-1];
 
-const up=Math.max(d,0);
+let u=Math.max(d,0);
 
-const down=Math.max(-d,0);
+let dn=Math.max(-d,0);
 
 if(i<=n){
 
-g+=up/n;
+g+=u/n;
 
-l+=down/n;
+l+=dn/n;
 
 }else{
 
-g=(g*(n-1)+up)/n;
+g=(g*(n-1)+u)/n;
 
-l=(l*(n-1)+down)/n;
-
-}
-
-out[i]=l?
-
-100-100/(1+g/l):
-
-100;
+l=(l*(n-1)+dn)/n;
 
 }
 
-return out;
+o[i]=l?100-100/(1+g/l):100;
+
+}
+
+return o;
 
 }
 
 function macd(a){
 
-const e12=ema(a,12);
+let e12=ema(a,12);
 
-const e26=ema(a,26);
+let e26=ema(a,26);
 
-const m=a.map((_,i)=>e12[i]-e26[i]);
+let m=a.map((_,i)=>e12[i]-e26[i]);
 
-const signal=ema(m,9);
+let s=ema(m,9);
 
 return{
 
-hist:m.map((x,i)=>x-signal[i])
+hist:m.map((x,i)=>x-s[i])
 
 };
 
@@ -430,9 +400,9 @@ hist:m.map((x,i)=>x-signal[i])
 
 function atr(h,l,c,n=14){
 
-const tr=c.map((x,i)=>{
+let tr=c.map((x,i)=>{
 
-const p=i?c[i-1]:x;
+let p=i?c[i-1]:x;
 
 return Math.max(
 
@@ -452,15 +422,11 @@ return ema(tr,n);
 
 function adx(h,l,c,n=14){
 
-let tr=[];
-
-let plus=[];
-
-let minus=[];
+let tr=[],plus=[],minus=[];
 
 for(let i=0;i<c.length;i++){
 
-if(i===0){
+if(!i){
 
 tr.push(0);
 
@@ -472,13 +438,11 @@ continue;
 
 }
 
-const up=h[i]-h[i-1];
+let up=h[i]-h[i-1];
 
-const down=l[i-1]-l[i];
+let dn=l[i-1]-l[i];
 
-tr.push(
-
-Math.max(
+tr.push(Math.max(
 
 h[i]-l[i],
 
@@ -486,43 +450,29 @@ Math.abs(h[i]-c[i-1]),
 
 Math.abs(l[i]-c[i-1])
 
-)
+));
 
-);
+plus.push(up>dn&&up>0?up:0);
 
-plus.push(
-
-up>down&&up>0?up:0
-
-);
-
-minus.push(
-
-down>up&&down>0?down:0
-
-);
+minus.push(dn>up&&dn>0?dn:0);
 
 }
 
-const T=ema(tr,n);
+let T=ema(tr,n);
 
-const P=ema(plus,n);
+let P=ema(plus,n);
 
-const M=ema(minus,n);
+let M=ema(minus,n);
 
 return T.map((t,i)=>{
 
 if(!t)return 0;
 
-const p=100*P[i]/t;
+let p=100*P[i]/t;
 
-const m=100*M[i]/t;
+let m=100*M[i]/t;
 
-return p+m?
-
-100*Math.abs(p-m)/(p+m):
-
-0;
+return p+m?100*Math.abs(p-m)/(p+m):0;
 
 });
 
@@ -530,115 +480,77 @@ return p+m?
 
 function analyze(raw){
 
-const c=raw.map(x=>+x[4]);
+let c=raw.map(x=>+x[4]);
 
-const h=raw.map(x=>+x[2]);
+let h=raw.map(x=>+x[2]);
 
-const l=raw.map(x=>+x[3]);
+let l=raw.map(x=>+x[3]);
 
-const v=raw.map(x=>+x[5]);
+let v=raw.map(x=>+x[5]);
 
-const i=c.length-1;
+let i=c.length-1;
 
-const e20=ema(c,20);
+let e20=ema(c,20);
 
-const e50=ema(c,50);
+let e50=ema(c,50);
 
-const e200=ema(c,200);
+let e200=ema(c,200);
 
-const R=rsi(c);
+let R=rsi(c);
 
-const M=macd(c);
+let M=macd(c);
 
-const A=atr(h,l,c);
+let A=atr(h,l,c);
 
-const D=adx(h,l,c);
+let D=adx(h,l,c);
 
-const avgVol=
-
-v.slice(-20).reduce((a,b)=>a+b,0)/20;
+let avg=v.slice(-20).reduce((a,b)=>a+b,0)/20;
 
 let score=50;
 
 let reasons=[];
 
-const add=(n,t)=>{
+function add(n,t){
 
 score+=n;
 
 reasons.push(t);
 
-};
+}
 
-if(c[i]>e20[i])
+if(c[i]>e20[i])add(7,"Fiyat EMA20 üstünde");
 
-add(7,"Fiyat EMA20 üzerinde");
+else add(-5,"Fiyat EMA20 altında");
 
-else
+if(e20[i]>e50[i])add(8,"EMA20 > EMA50");
 
-add(-5,"Fiyat EMA20 altında");
+else add(-6,"EMA20 < EMA50");
 
-if(e20[i]>e50[i])
+if(e50[i]>e200[i])add(8,"EMA50 > EMA200");
 
-add(8,"EMA20 > EMA50");
+else add(-7,"Uzun trend zayıf");
 
-else
+if(M.hist[i]>0)add(8,"MACD pozitif");
 
-add(-6,"EMA20 < EMA50");
+else add(-7,"MACD negatif");
 
-if(e50[i]>e200[i])
+if(R[i]>=50&&R[i]<=68)add(9,"RSI sağlıklı");
 
-add(8,"EMA50 > EMA200");
+else if(R[i]<35)add(5,"RSI düşük");
 
-else
+else if(R[i]>75)add(-6,"RSI aşırı alım");
 
-add(-7,"Uzun trend zayıf");
+if(D[i]>25)add(7,"ADX güçlü");
 
-if(M.hist[i]>0)
+if(v[i]>avg*1.5)add(8,"Hacim artıyor");
 
-add(8,"MACD pozitif");
-
-else
-
-add(-7,"MACD negatif");
-
-if(R[i]>=50&&R[i]<=68)
-
-add(9,"RSI sağlıklı bölgede");
-
-else if(R[i]<35)
-
-add(5,"RSI düşük");
-
-else if(R[i]>75)
-
-add(-6,"RSI aşırı alım");
-
-if(D[i]>25)
-
-add(7,"ADX güçlü");
-
-if(v[i]>avgVol*1.5)
-
-add(8,"Hacim artışı");
-
-score=Math.max(
-
-0,
-
-Math.min(100,Math.round(score))
-
-);
+score=Math.max(0,Math.min(100,Math.round(score)));
 
 return{
 
 score,
 
-direction:
-
-score>=75?"AL":
-
-score>=55?"İZLE":"SAT",
+direction:score>=75?"AL":score>=55?"İZLE":"SAT",
 
 price:c[i],
 
@@ -664,11 +576,11 @@ reasons:reasons.slice(-8)
 
 }
 
-/* =========================================================
+/* =========================
 
    ANA SAYFA
 
-   ========================================================= */
+========================= */
 
 function dash(){
 
@@ -680,31 +592,15 @@ app.innerHTML=`
 
 <div>
 
-<div class="muted">
+<div class="muted">AKKUŞ GELECEK V7</div>
 
-AKKUŞ GELECEK V6
+<div class="big">Piyasa Merkezi</div>
 
-</div>
-
-<div class="big">
-
-Piyasa Merkezi
+<div class="muted">100X gerçekçilik motoru</div>
 
 </div>
 
-<div class="muted">
-
-Canlı kripto + 100X radar
-
-</div>
-
-</div>
-
-<div class="green direction">
-
-● CANLI
-
-</div>
+<div class="green direction">● CANLI</div>
 
 </div>
 
@@ -720,11 +616,7 @@ Canlı kripto + 100X radar
 
 <b>₿ BTC</b>
 
-<button onclick="tab('crypto')">
-
-Analiz →
-
-</button>
+<button onclick="tab('crypto')">Analiz →</button>
 
 </div>
 
@@ -732,11 +624,7 @@ Analiz →
 
 <b>🔥 100X Radar</b>
 
-<button onclick="tab('radar')">
-
-Tara →
-
-</button>
+<button onclick="tab('radar')">Tara →</button>
 
 </div>
 
@@ -744,11 +632,7 @@ Tara →
 
 <b>🇹🇷 BIST</b>
 
-<button onclick="tab('bist')">
-
-Aç →
-
-</button>
+<button onclick="tab('bist')">Aç →</button>
 
 </div>
 
@@ -758,25 +642,17 @@ Aç →
 
 <div class="panel">
 
-<h2>🧠 V6 Motoru</h2>
+<h2>🎯 V7 Neyi Ölçüyor?</h2>
 
 <p class="explain">
 
-V6 önce gerçek Binance USDT
+V7 yalnızca teknik olarak güçlü coinleri
 
-paritelerini bulur.
+bulmaz. Bir coin 100X yaparsa ulaşması
 
-Sonra CoinGecko market verilerini
+gereken piyasa değerini hesaplar ve bunu
 
-alır.
-
-Daha sonra ortak sembolleri bulur.
-
-Son aşamada teknik analiz uygulanır.
-
-Böylece hangi aşamada veri kaybolduğu
-
-ekranda görülebilir.
+geçmiş ATH piyasa değeriyle karşılaştırır.
 
 </p>
 
@@ -786,11 +662,11 @@ ekranda görülebilir.
 
 }
 
-/* =========================================================
+/* =========================
 
    KRİPTO
 
-   ========================================================= */
+========================= */
 
 async function crypto(){
 
@@ -838,9 +714,7 @@ app.innerHTML=`
 
 </select>
 
-<button class="wide"
-
-onclick="loadCrypto()">
+<button class="wide" onclick="loadCrypto()">
 
 Canlı Analiz Et
 
@@ -860,25 +734,17 @@ loadCrypto();
 
 async function loadCrypto(){
 
-const symbol=
+let symbol=document.getElementById("sym").value;
 
-document.getElementById("sym").value;
-
-const interval=
-
-document.getElementById("int").value;
+let interval=document.getElementById("int").value;
 
 document.getElementById("out").innerHTML=
 
-'<div class="panel loading">Canlı veri analiz ediliyor...</div>';
+'<div class="panel loading">Analiz ediliyor...</div>';
 
 try{
 
-const raw=await binance(
-
-"klines",
-
-{
+let raw=await binance("klines",{
 
 symbol,
 
@@ -886,11 +752,9 @@ interval,
 
 limit:260
 
-}
+});
 
-);
-
-const x=analyze(raw);
+let x=analyze(raw);
 
 document.getElementById("out").innerHTML=`
 
@@ -900,17 +764,9 @@ document.getElementById("out").innerHTML=`
 
 <div>
 
-<div class="muted">
+<div class="muted">${symbol} · ${interval}</div>
 
-${symbol} · ${interval}
-
-</div>
-
-<div class="big">
-
-${fmt(x.price,6)}
-
-</div>
+<div class="big">${fmt(x.price,6)}</div>
 
 </div>
 
@@ -918,17 +774,9 @@ ${fmt(x.price,6)}
 
 ${x.direction}
 
-<div class="muted">
+<div class="muted">Teknik Skor</div>
 
-Teknik Skor
-
-</div>
-
-<div>
-
-${x.score}/100
-
-</div>
+<div>${x.score}/100</div>
 
 </div>
 
@@ -938,11 +786,7 @@ ${x.score}/100
 
 <div class="bar">
 
-<div class="fill"
-
-style="width:${x.score}%">
-
-</div>
+<div class="fill" style="width:${x.score}%"></div>
 
 </div>
 
@@ -950,77 +794,21 @@ style="width:${x.score}%">
 
 <div class="grid">
 
-<div class="metric">
+<div class="metric"><small>RSI</small><b>${fmt(x.rsi)}</b></div>
 
-<small>RSI</small>
+<div class="metric"><small>MACD</small><b>${fmt(x.macd,6)}</b></div>
 
-<b>${fmt(x.rsi)}</b>
+<div class="metric"><small>ADX</small><b>${fmt(x.adx)}</b></div>
 
-</div>
+<div class="metric"><small>EMA20</small><b>${fmt(x.ema20,6)}</b></div>
 
-<div class="metric">
+<div class="metric"><small>EMA50</small><b>${fmt(x.ema50,6)}</b></div>
 
-<small>MACD</small>
+<div class="metric"><small>EMA200</small><b>${fmt(x.ema200,6)}</b></div>
 
-<b>${fmt(x.macd,6)}</b>
+<div class="metric"><small>ATR</small><b>${fmt(x.atr,6)}</b></div>
 
-</div>
-
-<div class="metric">
-
-<small>ADX</small>
-
-<b>${fmt(x.adx)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>EMA20</small>
-
-<b>${fmt(x.ema20,6)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>EMA50</small>
-
-<b>${fmt(x.ema50,6)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>EMA200</small>
-
-<b>${fmt(x.ema200,6)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>ATR</small>
-
-<b>${fmt(x.atr,6)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>2× ATR Stop</small>
-
-<b>${fmt(x.stop,6)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>Veri</small>
-
-<b>CANLI</b>
-
-</div>
+<div class="metric"><small>2× ATR Stop</small><b>${fmt(x.stop,6)}</b></div>
 
 </div>
 
@@ -1042,21 +830,13 @@ ${x.reasons.join(" · ")}
 
 }catch(e){
 
-document.getElementById("out").innerHTML=
-
-`
+document.getElementById("out").innerHTML=`
 
 <div class="panel">
 
 <h2>⚠️ Veri alınamadı</h2>
 
-<p class="explain">
-
-Binance verisi alınamadı.
-
-Birkaç saniye sonra tekrar deneyin.
-
-</p>
+<p class="explain">${e.message}</p>
 
 </div>
 
@@ -1066,11 +846,11 @@ Birkaç saniye sonra tekrar deneyin.
 
 }
 
-/* =========================================================
+/* =========================
 
    RADAR EKRANI
 
-   ========================================================= */
+========================= */
 
 function radar(){
 
@@ -1078,51 +858,51 @@ app.innerHTML=`
 
 <div class="panel">
 
-<h2>🔥 100X Radar V6</h2>
+<h2>🔥 100X Radar V7</h2>
 
 <p class="explain">
 
-Önce Binance'teki gerçek USDT
+V7; düşük market cap,
 
-pariteleri bulunur.
+FDV, likidite, arz, teknik yapı
 
-Ardından CoinGecko market verileri
+ve 100X için gereken piyasa değerini
 
-ile ortak coinler belirlenir.
-
-Son olarak teknik analiz yapılır.
+birlikte değerlendirir.
 
 </p>
 
 <div class="status">
 
-① Binance piyasası → hazırlanacak
+① Binance USDT pariteleri
 
 </div>
 
 <div class="status">
 
-② CoinGecko verisi → alınacak
+② CoinGecko market verileri
 
 </div>
 
 <div class="status">
 
-③ Ortak coinler → bulunacak
+③ ATH verileri
 
 </div>
 
 <div class="status">
 
-④ Teknik analiz → yapılacak
+④ Teknik analiz
 
 </div>
 
-<button
+<div class="status">
 
-class="controls"
+⑤ 100X gerçekçilik
 
-onclick="runRadar()">
+</div>
+
+<button class="controls" onclick="runRadar()">
 
 Tarama Başlat
 
@@ -1136,11 +916,239 @@ Tarama Başlat
 
 }
 
-/* =========================================================
+/* =========================
+
+   100X HESAPLAMA
+
+========================= */
+
+function xRealism(coin){
+
+let cap=Number(coin.market_cap||0);
+
+let athCap=Number(
+
+coin.ath_market_cap||0
+
+);
+
+let target=cap*100;
+
+if(!cap)return{
+
+score:0,
+
+label:"VERİ YOK",
+
+target:0,
+
+athCap:0,
+
+athRatio:0
+
+};
+
+/*
+
+100X hedefi mevcut market cap'in
+
+100 katıdır.
+
+ATH market cap bunun ne kadarını
+
+daha önce gördüğünü gösterir.
+
+*/
+
+let athRatio=
+
+athCap>0?
+
+athCap/target:
+
+0;
+
+/*
+
+ATH hedefin %100'üne ulaşmışsa
+
+100X teorik olarak tarihsel piyasa
+
+değeri açısından daha mümkün.
+
+%50 = 12.5 puan gibi kademeli.
+
+*/
+
+let athScore=
+
+Math.min(40,athRatio*40);
+
+/*
+
+Market cap ne kadar küçükse
+
+100X matematiksel olarak daha
+
+kolaydır.
+
+Burada aşırı küçük projelere
+
+otomatik olarak sonsuz puan vermiyoruz.
+
+*/
+
+let sizeScore=0;
+
+if(cap<=10000000)sizeScore=25;
+
+else if(cap<=25000000)sizeScore=23;
+
+else if(cap<=50000000)sizeScore=21;
+
+else if(cap<=100000000)sizeScore=18;
+
+else if(cap<=250000000)sizeScore=15;
+
+else if(cap<=500000000)sizeScore=11;
+
+else if(cap<=1000000000)sizeScore=7;
+
+else sizeScore=3;
+
+/*
+
+ATH fiyatından çok uzak olması
+
+pozitif olabilir ancak tek başına
+
+100X anlamına gelmez.
+
+*/
+
+let athPrice=
+
+Number(coin.ath||0);
+
+let current=
+
+Number(coin.current_price||0);
+
+let athDistance=0;
+
+if(athPrice>0&&current>0){
+
+athDistance=
+
+Math.max(
+
+0,
+
+Math.min(
+
+1,
+
+1-current/athPrice
+
+)
+
+);
+
+}
+
+let distanceScore=
+
+athDistance*15;
+
+/*
+
+FDV baskısı.
+
+*/
+
+let fdv=
+
+Number(coin.fully_diluted_valuation||0);
+
+let fdvRatio=
+
+cap>0&&fdv>0?
+
+fdv/cap:
+
+1;
+
+let fdvScore=10;
+
+if(fdvRatio<=1.25)fdvScore=10;
+
+else if(fdvRatio<=1.75)fdvScore=8;
+
+else if(fdvRatio<=2.5)fdvScore=6;
+
+else if(fdvRatio<=4)fdvScore=3;
+
+else fdvScore=0;
+
+/*
+
+Toplam 100.
+
+*/
+
+let score=Math.round(
+
+athScore+
+
+sizeScore+
+
+distanceScore+
+
+fdvScore+
+
+10
+
+);
+
+score=Math.max(0,Math.min(100,score));
+
+let label="DÜŞÜK";
+
+if(score>=75)label="ÇOK YÜKSEK";
+
+else if(score>=60)label="YÜKSEK";
+
+else if(score>=45)label="ORTA";
+
+return{
+
+score,
+
+label,
+
+target,
+
+athCap,
+
+athRatio,
+
+athPrice,
+
+current,
+
+athDistance,
+
+fdvRatio
+
+};
+
+}
+
+/* =========================
 
    RADAR
 
-   ========================================================= */
+========================= */
 
 async function runRadar(){
 
@@ -1158,23 +1166,19 @@ Binance piyasası alınıyor... ⏳
 
 try{
 
-/* ---------------------------------------------------------
-
-   1. BINANCE EXCHANGE INFO
-
-   --------------------------------------------------------- */
+/* Binance */
 
 const exchange=
 
 await binance("exchangeInfo");
 
-const usdtPairs=
+const pairs=
 
 exchange.symbols.filter(x=>
 
-x.status==="TRADING" &&
+x.status==="TRADING"&&
 
-x.quoteAsset==="USDT" &&
+x.quoteAsset==="USDT"&&
 
 x.isSpotTradingAllowed!==false
 
@@ -1192,11 +1196,7 @@ box.innerHTML=`
 
 <small>USDT Paritesi</small>
 
-<b>
-
-${usdtPairs.length}
-
-</b>
+<b>${pairs.length}</b>
 
 </div>
 
@@ -1204,11 +1204,7 @@ ${usdtPairs.length}
 
 <small>Durum</small>
 
-<b class="green">
-
-OK
-
-</b>
+<b class="green">OK</b>
 
 </div>
 
@@ -1218,25 +1214,17 @@ OK
 
 <div class="panel loading">
 
-CoinGecko market verileri alınıyor... ⏳
+CoinGecko verileri alınıyor... ⏳
 
 </div>
 
 `;
 
-/* ---------------------------------------------------------
+/* CoinGecko */
 
-   2. COINGECKO
+let coins=
 
-   --------------------------------------------------------- */
-
-const coins=
-
-await gecko(
-
-"coins/markets",
-
-{
+await gecko("coins/markets",{
 
 vs_currency:"usd",
 
@@ -1246,129 +1234,79 @@ per_page:250,
 
 page:1,
 
-sparkline:"false"
+sparkline:"false",
 
-}
+price_change_percentage:"30d,90d"
 
-);
-
-/* ---------------------------------------------------------
-
-   3. COINGECKO SYMBOL MAP
-
-   --------------------------------------------------------- */
-
-const geckoMap={};
-
-for(const coin of coins){
-
-const symbol=
-
-String(coin.symbol||"")
-
-.toUpperCase()
-
-.trim();
-
-if(!symbol)continue;
-
-const cap=
-
-Number(coin.market_cap||0);
-
-if(cap<=0)continue;
+});
 
 /*
 
-Aynı sembolden birden fazla varsa
-
-market cap'i büyük olanı tutuyoruz.
+Sembol haritası.
 
 */
 
+const map={};
+
+for(const coin of coins){
+
+let s=String(
+
+coin.symbol||""
+
+).toUpperCase().trim();
+
+if(!s)continue;
+
+let cap=Number(
+
+coin.market_cap||0
+
+);
+
+if(cap<=0)continue;
+
 if(
 
-!geckoMap[symbol] ||
+!map[s]||
 
-cap>
-
-Number(geckoMap[symbol].market_cap||0)
+cap>Number(map[s].market_cap||0)
 
 ){
 
-geckoMap[symbol]=coin;
+map[s]=coin;
 
 }
 
 }
 
-/* ---------------------------------------------------------
+/* Binance eşleştirme */
 
-   4. BINANCE → COINGECKO ORTAK
+let matched=[];
 
-   --------------------------------------------------------- */
+for(const p of pairs){
 
-const matched=[];
+let base=
 
-for(const pair of usdtPairs){
+String(p.baseAsset||"")
 
-const base=
+.toUpperCase();
 
-String(pair.baseAsset||"")
-
-.toUpperCase()
-
-.trim();
-
-const coin=
-
-geckoMap[base];
+let coin=map[base];
 
 if(!coin)continue;
 
 matched.push({
 
-pairSymbol:pair.symbol,
+pair:p.symbol,
 
-baseAsset:base,
+base,
 
-coin:coin,
-
-marketCap:Number(coin.market_cap||0),
-
-fdv:Number(
-
-coin.fully_diluted_valuation||0
-
-),
-
-volume:Number(
-
-coin.total_volume||0
-
-),
-
-circulating:Number(
-
-coin.circulating_supply||0
-
-),
-
-maxSupply:Number(
-
-coin.max_supply||0
-
-)
+coin
 
 });
 
 }
-
-/* ---------------------------------------------------------
-
-   5. DEBUG EKRANI
-
-   --------------------------------------------------------- */
 
 box.innerHTML=`
 
@@ -1380,13 +1318,9 @@ box.innerHTML=`
 
 <div class="metric">
 
-<small>Binance USDT</small>
+<small>Binance</small>
 
-<b>
-
-${usdtPairs.length}
-
-</b>
+<b>${pairs.length}</b>
 
 </div>
 
@@ -1394,11 +1328,7 @@ ${usdtPairs.length}
 
 <small>CoinGecko</small>
 
-<b>
-
-${Object.keys(geckoMap).length}
-
-</b>
+<b>${Object.keys(map).length}</b>
 
 </div>
 
@@ -1406,11 +1336,7 @@ ${Object.keys(geckoMap).length}
 
 <small>Eşleşen</small>
 
-<b class="green">
-
-${matched.length}
-
-</b>
+<b class="green">${matched.length}</b>
 
 </div>
 
@@ -1420,89 +1346,77 @@ ${matched.length}
 
 <div class="panel loading">
 
-Eşleşen coinler analiz için hazırlanıyor... ⏳
+100X adayları hazırlanıyor... ⏳
 
 </div>
 
 `;
 
-/* ---------------------------------------------------------
+/*
 
-   6. ÇALIŞABİLİR ADAYLAR
+Market cap filtresi.
 
-   --------------------------------------------------------- */
+Çok büyük coinleri çıkar.
+
+*/
 
 let candidates=
 
 matched.filter(x=>{
 
-if(x.marketCap<=0)return false;
+let c=x.coin;
 
-if(x.volume<=0)return false;
+let cap=
 
-/*
+Number(c.market_cap||0);
 
-Burada önceki V5 gibi
+let vol=
 
-çok sert market cap filtresi yok.
+Number(c.total_volume||0);
 
-Sadece aşırı büyük coinleri
+if(cap<=0)return false;
 
-100X radarından çıkarıyoruz.
-
-*/
-
-if(x.marketCap>2000000000)
-
-return false;
+if(vol<=0)return false;
 
 /*
 
-Hacim / market cap
+2 milyar dolar üzerini
 
-çok düşükse likidite zayıftır.
+100X radarına almıyoruz.
 
 */
 
-const liquidity=
-
-x.volume/x.marketCap;
-
-if(liquidity<0.01)
-
-return false;
+if(cap>2000000000)return false;
 
 return true;
 
 });
 
-/* ---------------------------------------------------------
+/*
 
-   7. MARKET CAP ÖNCELİĞİ
+En küçük market cap'ten başla.
 
-   --------------------------------------------------------- */
+*/
 
-candidates.sort((a,b)=>{
+candidates.sort(
 
-return a.marketCap-b.marketCap;
+(a,b)=>
 
-});
+Number(a.coin.market_cap||0)-
+
+Number(b.coin.market_cap||0)
+
+);
 
 /*
 
-İlk 60 adayı teknik olarak tarıyoruz.
+Teknik tarama için 70 coin.
 
 */
 
 candidates=
 
-candidates.slice(0,60);
-
-/* ---------------------------------------------------------
-
-   8. CANDIDATE DURUMU
-
-   --------------------------------------------------------- */
+candidates.slice(0,70);
 
 box.innerHTML=`
 
@@ -1516,11 +1430,7 @@ box.innerHTML=`
 
 <small>Binance</small>
 
-<b>
-
-${usdtPairs.length}
-
-</b>
+<b>${pairs.length}</b>
 
 </div>
 
@@ -1528,23 +1438,15 @@ ${usdtPairs.length}
 
 <small>Eşleşen</small>
 
-<b>
-
-${matched.length}
-
-</b>
+<b>${matched.length}</b>
 
 </div>
 
 <div class="metric">
 
-<small>Teknik Tarama</small>
+<small>Teknik</small>
 
-<b>
-
-${candidates.length}
-
-</b>
+<b>${candidates.length}</b>
 
 </div>
 
@@ -1554,27 +1456,25 @@ ${candidates.length}
 
 <div class="panel loading">
 
-${candidates.length}
-
-coin üzerinde teknik analiz yapılıyor... ⏳
+${candidates.length} coin teknik olarak taranıyor... ⏳
 
 </div>
 
 `;
 
-/* ---------------------------------------------------------
-
-   9. TEKNİK ANALİZ
-
-   --------------------------------------------------------- */
-
 const results=[];
+
+/*
+
+Her aday için Binance klines.
+
+*/
 
 for(const item of candidates){
 
 try{
 
-const raw=
+let raw=
 
 await binance(
 
@@ -1582,7 +1482,7 @@ await binance(
 
 {
 
-symbol:item.pairSymbol,
+symbol:item.pair,
 
 interval:"4h",
 
@@ -1592,275 +1492,123 @@ limit:220
 
 );
 
-if(
+if(!raw||raw.length<200)continue;
 
-!Array.isArray(raw) ||
+let tech=analyze(raw);
 
-raw.length<200
+let c=item.coin;
 
-)
+let cap=
 
-continue;
+Number(c.market_cap||0);
 
-const tech=
+let fdv=
 
-analyze(raw);
+Number(c.fully_diluted_valuation||0);
 
-const cap=
+let volume=
 
-item.marketCap;
+Number(c.total_volume||0);
 
-const fdv=
+/*
 
-item.fdv;
+100X analizi.
 
-const volume=
+*/
 
-item.volume;
+let xr=xRealism(c);
 
-const liquidity=
+/*
 
-volume/cap;
+Likidite.
 
-/* -------------------------------------------------------
+*/
 
-   MARKET CAP SKORU
+let liquidity=
 
-   ------------------------------------------------------- */
+cap>0?
 
-let capScore=0;
+volume/cap:
 
-if(cap<=5000000)
+0;
 
-capScore=25;
+/*
 
-else if(cap<=10000000)
+Likidite puanı.
 
-capScore=23;
+*/
 
-else if(cap<=25000000)
+let liqScore=0;
 
-capScore=21;
+if(liquidity>=1)liqScore=15;
 
-else if(cap<=50000000)
+else if(liquidity>=0.5)liqScore=13;
 
-capScore=19;
+else if(liquidity>=0.25)liqScore=11;
 
-else if(cap<=100000000)
+else if(liquidity>=0.10)liqScore=8;
 
-capScore=16;
+else if(liquidity>=0.05)liqScore=5;
 
-else if(cap<=250000000)
+else liqScore=2;
 
-capScore=12;
+/*
 
-else if(cap<=500000000)
+Teknik.
 
-capScore=8;
+*/
 
-else
-
-capScore=4;
-
-/* -------------------------------------------------------
-
-   FDV
-
-   ------------------------------------------------------- */
-
-let fdvScore=8;
-
-if(fdv>0){
-
-const ratio=
-
-fdv/cap;
-
-if(ratio<=1.25)
-
-fdvScore=15;
-
-else if(ratio<=1.75)
-
-fdvScore=12;
-
-else if(ratio<=2.5)
-
-fdvScore=9;
-
-else if(ratio<=4)
-
-fdvScore=5;
-
-else
-
-fdvScore=1;
-
-}
-
-/* -------------------------------------------------------
-
-   LIKIDITE
-
-   ------------------------------------------------------- */
-
-let liquidityScore=0;
-
-if(liquidity>=1)
-
-liquidityScore=15;
-
-else if(liquidity>=0.5)
-
-liquidityScore=13;
-
-else if(liquidity>=0.25)
-
-liquidityScore=10;
-
-else if(liquidity>=0.10)
-
-liquidityScore=8;
-
-else if(liquidity>=0.05)
-
-liquidityScore=5;
-
-else
-
-liquidityScore=2;
-
-/* -------------------------------------------------------
-
-   ARZ
-
-   ------------------------------------------------------- */
-
-let supplyScore=5;
-
-if(
-
-item.maxSupply>0 &&
-
-item.circulating>0
-
-){
-
-const ratio=
-
-item.circulating/
-
-item.maxSupply;
-
-if(ratio>=0.80)
-
-supplyScore=10;
-
-else if(ratio>=0.60)
-
-supplyScore=8;
-
-else if(ratio>=0.40)
-
-supplyScore=6;
-
-else if(ratio>=0.20)
-
-supplyScore=3;
-
-else
-
-supplyScore=1;
-
-}
-
-/* -------------------------------------------------------
-
-   TEKNİK
-
-   ------------------------------------------------------- */
-
-const technicalScore=
+let technical=
 
 Math.round(tech.score*0.25);
 
-/* -------------------------------------------------------
+/*
 
-   MOMENTUM
+100X gerçekçilik ağırlığı.
 
-   ------------------------------------------------------- */
+*/
 
-let momentumScore=0;
+let total=Math.round(
 
-if(tech.score>=85)
+xr.score*0.45+
 
-momentumScore=15;
+technical+
 
-else if(tech.score>=75)
+liqScore*0.15+
 
-momentumScore=13;
+Math.min(15,
 
-else if(tech.score>=65)
+cap<=50000000?15:
 
-momentumScore=11;
+cap<=100000000?12:
 
-else if(tech.score>=55)
+cap<=250000000?9:
 
-momentumScore=8;
+cap<=500000000?6:3
 
-else if(tech.score>=45)
-
-momentumScore=5;
-
-else
-
-momentumScore=2;
-
-/* -------------------------------------------------------
-
-   TOPLAM
-
-   ------------------------------------------------------- */
-
-let total=
-
-capScore+
-
-fdvScore+
-
-liquidityScore+
-
-supplyScore+
-
-technicalScore+
-
-momentumScore;
-
-total=
-
-Math.max(
-
-0,
-
-Math.min(100,Math.round(total))
+)
 
 );
 
-/* -------------------------------------------------------
+total=
 
-   RİSK
+Math.max(0,Math.min(100,total));
 
-   ------------------------------------------------------- */
+/*
+
+Risk.
+
+*/
 
 let risk="DÜŞÜK";
 
 if(
 
-cap<10000000 ||
+cap<10000000||
 
-liquidity<0.10 ||
+liquidity<0.05||
 
-(fdv>0&&fdv/cap>4)
+xr.fdvRatio>4
 
 ){
 
@@ -1868,11 +1616,11 @@ risk="YÜKSEK";
 
 }else if(
 
-cap<50000000 ||
+cap<50000000||
 
-liquidity<0.25 ||
+liquidity<0.15||
 
-(fdv>0&&fdv/cap>2.5)
+xr.fdvRatio>2.5
 
 ){
 
@@ -1880,43 +1628,11 @@ risk="ORTA";
 
 }
 
-/* -------------------------------------------------------
+/*
 
-   POTANSİYEL
+Sonuç.
 
-   ------------------------------------------------------- */
-
-let potential="DÜŞÜK";
-
-if(
-
-total>=75 &&
-
-cap<=50000000
-
-){
-
-potential="ÇOK YÜKSEK";
-
-}else if(
-
-total>=65 &&
-
-cap<=100000000
-
-){
-
-potential="YÜKSEK";
-
-}else if(
-
-total>=55
-
-){
-
-potential="ORTA";
-
-}
+*/
 
 results.push({
 
@@ -1924,47 +1640,33 @@ results.push({
 
 tech,
 
+xr,
+
 liquidity,
 
-capScore,
+technical,
 
-fdvScore,
-
-liquidityScore,
-
-supplyScore,
-
-technicalScore,
-
-momentumScore,
+liqScore,
 
 total,
 
-risk,
-
-potential
+risk
 
 });
 
 }catch(e){
 
+/* Coin hata verirse devam */
+
+}
+
+}
+
 /*
 
-Bir coin hata verirse
-
-taramayı durdurmuyoruz.
+Sırala.
 
 */
-
-}
-
-}
-
-/* ---------------------------------------------------------
-
-   10. SIRALA
-
-   --------------------------------------------------------- */
 
 results.sort(
 
@@ -1972,17 +1674,7 @@ results.sort(
 
 );
 
-/* İlk 15 */
-
-const top=
-
-results.slice(0,15);
-
-/* ---------------------------------------------------------
-
-   11. SONUÇ
-
-   --------------------------------------------------------- */
+let top=results.slice(0,15);
 
 if(!top.length){
 
@@ -1990,7 +1682,7 @@ box.innerHTML=`
 
 <div class="panel">
 
-<h2>⚠️ Teknik sonuç bulunamadı</h2>
+<h2>⚠️ Sonuç bulunamadı</h2>
 
 <div class="grid">
 
@@ -1998,11 +1690,7 @@ box.innerHTML=`
 
 <small>Binance</small>
 
-<b>
-
-${usdtPairs.length}
-
-</b>
+<b>${pairs.length}</b>
 
 </div>
 
@@ -2010,11 +1698,7 @@ ${usdtPairs.length}
 
 <small>Eşleşen</small>
 
-<b>
-
-${matched.length}
-
-</b>
+<b>${matched.length}</b>
 
 </div>
 
@@ -2022,27 +1706,11 @@ ${matched.length}
 
 <small>Teknik</small>
 
-<b>
-
-${candidates.length}
-
-</b>
+<b>${candidates.length}</b>
 
 </div>
 
 </div>
-
-<p class="explain">
-
-Binance ve CoinGecko verileri bulundu fakat
-
-teknik analiz aşamasında sonuç üretilemedi.
-
-Bu bilgiler sorunun hangi aşamada olduğunu
-
-gösterecek.
-
-</p>
 
 </div>
 
@@ -2052,91 +1720,61 @@ return;
 
 }
 
-/* ---------------------------------------------------------
+/*
 
-   12. SONUÇLARI GÖSTER
+SONUÇLAR
 
-   --------------------------------------------------------- */
+*/
 
 box.innerHTML=`
 
 <div class="panel">
 
-<h2>🚀 Akkuş 100X Radar V6</h2>
+<h2>🏆 V7 En Güçlü 100X Adayları</h2>
 
-<div class="grid">
+<p class="explain">
 
-<div class="metric">
+Buradaki <b>100X Gerçekçilik</b>,
 
-<small>Binance</small>
+bir coinin kesinlikle 100X yapacağını
 
-<b>
+göstermez.
 
-${usdtPairs.length}
+100X için gerekli piyasa değeri,
 
-</b>
+geçmiş ATH piyasa değeri,
 
-</div>
+mevcut market cap, FDV ve teknik yapı
 
-<div class="metric">
+birlikte değerlendirilir.
 
-<small>Eşleşen</small>
-
-<b>
-
-${matched.length}
-
-</b>
-
-</div>
-
-<div class="metric">
-
-<small>Teknik</small>
-
-<b>
-
-${candidates.length}
-
-</b>
-
-</div>
-
-</div>
+</p>
 
 </div>
 
 <div class="panel">
 
-<h2>🏆 En Güçlü Adaylar</h2>
-
 <div class="list">
 
 ${top.map((z,i)=>{
 
-const riskClass=
+let totalClass=
 
-z.risk==="YÜKSEK"
+z.total>=70?"green":
 
-?"red":
+z.total>=55?"yellow":"red";
 
-z.risk==="ORTA"
+let riskClass=
 
-?"yellow":
+z.risk==="YÜKSEK"?"red":
 
-"green";
+z.risk==="ORTA"?"yellow":"green";
 
-const totalClass=
+let xrClass=
 
-z.total>=70
+z.xr.score>=70?"green":
 
-?"green":
-
-z.total>=55
-
-?"yellow":
-
-"red";
+z.xr.score>=50?"yellow":"red";
 
 return`
 
@@ -2152,35 +1790,31 @@ ${i+1}. ${z.coin.name}
 
 <span class="pill">
 
-${z.baseAsset}
+${z.base}
 
 </span>
 
 <div class="muted">
 
-Market Cap:
-
-${money(z.marketCap)}
+Market Cap: ${money(z.coin.market_cap)}
 
 </div>
 
 <div class="muted">
 
-FDV:
+FDV: ${money(z.coin.fully_diluted_valuation)}
 
-${money(z.fdv)}
-
-· Hacim:
-
-${money(z.volume)}
+· Hacim: ${money(z.coin.total_volume)}
 
 </div>
 
 <div>
 
-<span class="badge">
+<span class="badge ${xrClass}">
 
-100X: ${z.potential}
+100X Gerçekçilik:
+
+${z.xr.score}/100
 
 </span>
 
@@ -2196,13 +1830,49 @@ Risk: ${z.risk}
 
 <span class="badge">
 
-Teknik ${z.tech.score}/100
+100X Hedef:
+
+${money(z.xr.target)}
+
+</span>
+
+</div>
+
+<div>
+
+<span class="badge">
+
+ATH Market Cap:
+
+${money(z.xr.athCap)}
 
 </span>
 
 <span class="badge">
 
-Likidite ${fmt(z.liquidity*100,1)}%
+Teknik:
+
+${z.tech.score}/100
+
+</span>
+
+</div>
+
+<div>
+
+<span class="badge">
+
+Hacim/MC:
+
+${fmt(z.liquidity*100,1)}%
+
+</span>
+
+<span class="badge">
+
+ATH Uzaklığı:
+
+${fmt(z.xr.athDistance*100,0)}%
 
 </span>
 
@@ -2228,77 +1898,41 @@ ${z.total}/100
 
 <div class="panel">
 
-<h2>📊 V6 Puanlama</h2>
-
-<div class="grid">
-
-<div class="metric">
-
-<small>Market Cap</small>
-
-<b>25</b>
-
-</div>
-
-<div class="metric">
-
-<small>FDV</small>
-
-<b>15</b>
-
-</div>
-
-<div class="metric">
-
-<small>Likidite</small>
-
-<b>15</b>
-
-</div>
-
-<div class="metric">
-
-<small>Arz</small>
-
-<b>10</b>
-
-</div>
-
-<div class="metric">
-
-<small>Teknik</small>
-
-<b>25</b>
-
-</div>
-
-<div class="metric">
-
-<small>Momentum</small>
-
-<b>15</b>
-
-</div>
-
-</div>
+<h2>🎯 Nasıl okunmalı?</h2>
 
 <p class="explain">
 
-⚠️ <b>100X skoru garanti değildir.</b>
+<b>100X Hedef:</b>
 
-Bu puan düşük market cap,
+Mevcut market cap × 100.
 
-likidite, FDV, arz ve teknik yapıyı
+<br><br>
 
-birlikte değerlendirerek yüksek büyüme
+<b>ATH Market Cap:</b>
 
-potansiyeline sahip olabilecek coinleri
+Coinin geçmişte ulaştığı en yüksek
 
-öne çıkarmak için kullanılır.
+piyasa değeri.
 
-Kripto piyasasında yüksek potansiyel,
+<br><br>
 
-çok yüksek kayıp riski de anlamına gelir.
+<b>100X Gerçekçilik:</b>
+
+Hedef market cap'in geçmiş piyasa
+
+değeriyle ve mevcut token ekonomisiyle
+
+karşılaştırılması.
+
+<br><br>
+
+<b>Önemli:</b>
+
+Geçmişte yüksek market cap görmüş olmak
+
+gelecekte tekrar göreceği anlamına gelmez.
+
+Bu nedenle skor yalnızca bir tarama aracıdır.
 
 </p>
 
@@ -2318,10 +1952,6 @@ box.innerHTML=`
 
 <p class="explain">
 
-Veri sağlayıcılarından biri yanıt vermedi.
-
-Hata:
-
 ${e.message}
 
 </p>
@@ -2334,11 +1964,11 @@ ${e.message}
 
 }
 
-/* =========================================================
+/* =========================
 
    BIST
 
-   ========================================================= */
+========================= */
 
 function bist(){
 
@@ -2350,13 +1980,11 @@ app.innerHTML=`
 
 <p class="explain">
 
-BIST için lisanslı gerçek zamanlı veri
+BIST için lisanslı gerçek zamanlı
 
-kaynağı henüz bağlanmadı.
+veri kaynağı henüz bağlanmadı.
 
-Bu nedenle sahte F/K veya PD/DD
-
-verisi göstermiyoruz.
+Bu nedenle sahte veri göstermiyoruz.
 
 </p>
 
@@ -2394,11 +2022,11 @@ verisi göstermiyoruz.
 
 }
 
-/* =========================================================
+/* =========================
 
    TAB
 
-   ========================================================= */
+========================= */
 
 function tab(t){
 
@@ -2439,12 +2067,6 @@ bist
 })[t]();
 
 }
-
-/* =========================================================
-
-   BAŞLANGIÇ
-
-   ========================================================= */
 
 dash();
 
