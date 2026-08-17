@@ -6,383 +6,69 @@
 
 <meta charset="utf-8">
 
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
 <meta name="theme-color" content="#07101d">
 
-<title>Akkuş Gelecek V10</title>
+<title>Akkuş Gelecek V11</title>
 
 <style>
 
-:root{
-
---bg:#07101d;--card:#0e1a2b;--line:#1c2b43;
-
---text:#f3f7ff;--muted:#8ea0ba;
-
---green:#35e59a;--red:#ff6076;
-
---yellow:#ffd166;--blue:#5d7cff
-
-}
+:root{--bg:#07101d;--card:#0e1a2b;--line:#1c2b43;--text:#f3f7ff;--muted:#8ea0ba;--green:#35e59a;--red:#ff6076;--yellow:#ffd166;--blue:#5d7cff}
 
 *{box-sizing:border-box}
 
-body{
+body{margin:0;background:linear-gradient(180deg,#07101d,#08101c);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 
-margin:0;
+header{padding:18px 16px 10px;position:sticky;top:0;z-index:5;background:#07101dee;border-bottom:1px solid #102038}
 
-background:linear-gradient(180deg,#07101d,#08101c);
+.logo{font-size:24px;font-weight:900}.tag{font-size:11px;color:var(--muted);margin-top:3px}
 
-color:var(--text);
+nav{display:flex;gap:8px;padding:10px 12px;overflow:auto;position:sticky;top:74px;z-index:4;background:#07101dec}
 
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+nav button{white-space:nowrap;background:#101d31;color:#b9c7dc;border:1px solid var(--line);border-radius:12px;padding:9px 13px}
 
-}
-
-header{
-
-padding:18px 16px 10px;
-
-position:sticky;
-
-top:0;
-
-z-index:5;
-
-background:#07101dee;
-
-backdrop-filter:blur(14px);
-
-border-bottom:1px solid #102038
-
-}
-
-.logo{font-size:24px;font-weight:900}
-
-.tag{font-size:11px;color:var(--muted);margin-top:3px}
-
-nav{
-
-display:flex;
-
-gap:8px;
-
-padding:10px 12px;
-
-overflow:auto;
-
-position:sticky;
-
-top:74px;
-
-z-index:4;
-
-background:#07101dec
-
-}
-
-nav button{
-
-white-space:nowrap;
-
-background:#101d31;
-
-color:#b9c7dc;
-
-border:1px solid var(--line);
-
-border-radius:12px;
-
-padding:9px 13px
-
-}
-
-nav button.active{
-
-background:#315efb;
-
-color:white;
-
-border-color:#315efb
-
-}
+nav button.active{background:#315efb;color:white;border-color:#315efb}
 
 main{padding:0 12px 30px}
 
-.panel{
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:10px}
 
-background:var(--card);
+h2{font-size:16px;margin:0 0 12px}.big{font-size:30px;font-weight:900}
 
-border:1px solid var(--line);
+.muted{color:var(--muted);font-size:12px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
 
-border-radius:17px;
+button{cursor:pointer}.wide{width:100%}
 
-padding:14px;
+.list{display:flex;flex-direction:column;gap:8px}
 
-margin-bottom:10px
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;background:#091322;padding:11px;border-radius:12px}
 
-}
+.score{font-weight:900;font-size:18px}
 
-h2{
+.pill,.badge{font-size:10px;padding:4px 7px;border-radius:8px;background:#15243a;margin:3px 3px 0 0;display:inline-block}
 
-font-size:16px;
+.explain{font-size:11px;color:#a9b7ca;line-height:1.5}
 
-margin:0 0 12px
+.loading{text-align:center;padding:25px;color:var(--muted)}
 
-}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-.hero{
+.controls select,.controls button{background:#0a1526;color:white;border:1px solid var(--line);border-radius:12px;padding:11px}
 
-display:grid;
+.controls button{background:var(--blue);border:0;font-weight:800}
 
-grid-template-columns:1fr auto;
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 
-gap:10px
+.metric{background:#091322;border-radius:11px;padding:9px}
 
-}
-
-.big{
-
-font-size:30px;
-
-font-weight:900
-
-}
-
-.muted{
-
-color:var(--muted);
-
-font-size:12px
-
-}
-
-.direction{
-
-font-size:20px;
-
-font-weight:900;
-
-text-align:right
-
-}
-
-.green{color:var(--green)}
-
-.red{color:var(--red)}
-
-.yellow{color:var(--yellow)}
-
-.controls{
-
-display:grid;
-
-grid-template-columns:1fr 1fr;
-
-gap:8px
-
-}
-
-.controls select,
-
-.controls button{
-
-width:100%;
-
-background:#0a1526;
-
-color:white;
-
-border:1px solid var(--line);
-
-border-radius:12px;
-
-padding:11px
-
-}
-
-.controls button{
-
-background:var(--blue);
-
-border:0;
-
-font-weight:800
-
-}
-
-.grid{
-
-display:grid;
-
-grid-template-columns:repeat(3,1fr);
-
-gap:7px
-
-}
-
-.metric{
-
-background:#091322;
-
-border-radius:11px;
-
-padding:9px
-
-}
-
-.metric small{
-
-display:block;
-
-color:#71839e;
-
-font-size:10px;
-
-margin-bottom:4px
-
-}
+.metric small{display:block;color:#71839e;font-size:10px;margin-bottom:4px}
 
 .metric b{font-size:13px}
 
-.bar{
+.bar{height:8px;background:#17253a;border-radius:20px;overflow:hidden;margin:10px 0}
 
-height:9px;
-
-background:#17253a;
-
-border-radius:20px;
-
-overflow:hidden
-
-}
-
-.fill{
-
-height:100%;
-
-background:var(--blue);
-
-border-radius:20px
-
-}
-
-.explain{
-
-font-size:11px;
-
-color:#a9b7ca;
-
-line-height:1.5
-
-}
-
-button{cursor:pointer}
-
-.wide{grid-column:1/-1}
-
-.list{
-
-display:flex;
-
-flex-direction:column;
-
-gap:8px
-
-}
-
-.row{
-
-display:grid;
-
-grid-template-columns:1fr auto;
-
-align-items:center;
-
-background:#091322;
-
-padding:11px;
-
-border-radius:12px
-
-}
-
-.score{
-
-font-weight:900
-
-}
-
-.pill{
-
-font-size:10px;
-
-padding:4px 7px;
-
-border-radius:8px;
-
-background:#15243a;
-
-margin-left:6px
-
-}
-
-.badge{
-
-display:inline-block;
-
-font-size:9px;
-
-padding:4px 6px;
-
-border-radius:7px;
-
-margin:3px 3px 0 0;
-
-background:#15243a
-
-}
-
-.loading{
-
-text-align:center;
-
-padding:22px;
-
-color:var(--muted)
-
-}
-
-.progress{
-
-height:7px;
-
-background:#17253a;
-
-border-radius:20px;
-
-overflow:hidden;
-
-margin-top:10px
-
-}
-
-.progress div{
-
-height:100%;
-
-background:var(--blue);
-
-width:0%
-
-}
-
-@media(max-width:500px){
-
-.grid{grid-template-columns:repeat(2,1fr)}
-
-}
+.fill{height:100%;background:var(--blue)}
 
 </style>
 
@@ -394,135 +80,53 @@ width:0%
 
 <div class="logo">AKKUŞ GELECEK</div>
 
-<div class="tag">V10 · Binance Teknik + Market Cap + 100X Radar</div>
+<div class="tag">V11 · Canlı Kripto + Teknik Analiz + 100X Radar</div>
 
 </header>
 
 <nav>
 
-<button id="nDash" class="active" onclick="tab('dash')">
+<button id="nDash" class="active" onclick="tab('dash')">Ana Sayfa</button>
 
-Ana Sayfa
+<button id="nCrypto" onclick="tab('crypto')">₿ Kripto</button>
 
-</button>
+<button id="nRadar" onclick="tab('radar')">🔥 100X Radar</button>
 
-<button id="nCrypto" onclick="tab('crypto')">
-
-₿ Kripto
-
-</button>
-
-<button id="nRadar" onclick="tab('radar')">
-
-🔥 100X Radar
-
-</button>
-
-<button id="nBist" onclick="tab('bist')">
-
-🇹🇷 BIST
-
-</button>
+<button id="nBist" onclick="tab('bist')">🇹🇷 BIST</button>
 
 </nav>
 
 <main id="app"></main>
 
-<footer style="text-align:center;color:#667995;font-size:10px;padding:15px">
-
-Analizler yatırım tavsiyesi değildir. Veriler gecikmeli olabilir.
-
-</footer>
-
 <script>
 
-/* ==============================
+/* =========================
 
-AYARLAR
+BINANCE YEDEK SUNUCULAR
 
-============================== */
+========================= */
 
-const app=document.getElementById("app");
+const API=[
 
-const BINANCE="https://api.binance.com/api/v3/";
+"https://api.binance.com/api/v3/",
 
-const CG="https://api.coingecko.com/api/v3/";
+"https://api1.binance.com/api/v3/",
 
-const fmt=(x,d=2)=>{
+"https://api2.binance.com/api/v3/",
 
-if(x===null||x===undefined||!isFinite(Number(x)))return"-";
+"https://api3.binance.com/api/v3/"
 
-return Number(x).toLocaleString("tr-TR",{
+];
 
-maximumFractionDigits:d
+async function api(path,params={}){
 
-});
+let last="";
 
-};
-
-const money=x=>{
-
-x=Number(x);
-
-if(!isFinite(x)||x<=0)return"-";
-
-if(x>=1e12)return"$"+fmt(x/1e12,2)+"T";
-
-if(x>=1e9)return"$"+fmt(x/1e9,2)+"B";
-
-if(x>=1e6)return"$"+fmt(x/1e6,2)+"M";
-
-if(x>=1e3)return"$"+fmt(x/1e3,2)+"K";
-
-return"$"+fmt(x,4);
-
-};
-
-async function getJSON(url,tries=3){
-
-for(let i=0;i<tries;i++){
+for(const base of API){
 
 try{
 
-const r=await fetch(url);
-
-if(r.ok)return await r.json();
-
-if(r.status===429){
-
-await new Promise(
-
-r=>setTimeout(r,1500*(i+1))
-
-);
-
-continue;
-
-}
-
-throw new Error("HTTP "+r.status);
-
-}catch(e){
-
-if(i===tries-1)throw e;
-
-await new Promise(
-
-r=>setTimeout(r,700*(i+1))
-
-);
-
-}
-
-}
-
-throw new Error("Veri alınamadı");
-
-}
-
-async function binance(path,params={}){
-
-const u=new URL(BINANCE+path);
+const u=new URL(base+path);
 
 Object.entries(params).forEach(([k,v])=>{
 
@@ -530,69 +134,129 @@ u.searchParams.set(k,v);
 
 });
 
-return getJSON(u.toString());
+const r=await fetch(u.toString(),{
+
+cache:"no-store"
+
+});
+
+if(r.ok){
+
+const data=await r.json();
+
+return data;
 
 }
 
-/* ==============================
+last="HTTP "+r.status;
 
-TEKNİK FONKSİYONLAR
+}catch(e){
 
-============================== */
+last=e.message;
+
+}
+
+}
+
+throw new Error(
+
+"Binance bağlantısı kurulamadı: "+last
+
+);
+
+}
+
+/* =========================
+
+YARDIMCI
+
+========================= */
+
+function fmt(x,d=2){
+
+if(x===undefined||x===null||isNaN(x))
+
+return "-";
+
+return Number(x).toLocaleString("tr-TR",{
+
+maximumFractionDigits:d
+
+});
+
+}
+
+function money(x){
+
+x=Number(x);
+
+if(!x)return "-";
+
+if(x>=1e9)return "$"+fmt(x/1e9,2)+"B";
+
+if(x>=1e6)return "$"+fmt(x/1e6,2)+"M";
+
+if(x>=1e3)return "$"+fmt(x/1e3,2)+"K";
+
+return "$"+fmt(x,2);
+
+}
+
+/* =========================
+
+TEKNİK
+
+========================= */
 
 function ema(a,n){
 
-const k=2/(n+1);
+let k=2/(n+1);
 
 let e=a[0];
 
-let out=[e];
+let o=[e];
 
 for(let i=1;i<a.length;i++){
 
 e=a[i]*k+e*(1-k);
 
-out.push(e);
+o.push(e);
 
 }
 
-return out;
+return o;
 
 }
 
 function rsi(a,n=14){
 
-let g=0;
+let g=0,l=0;
 
-let l=0;
-
-let out=Array(a.length).fill(50);
+let o=Array(a.length).fill(50);
 
 for(let i=1;i<a.length;i++){
 
 let d=a[i]-a[i-1];
 
-let up=Math.max(d,0);
+let u=Math.max(d,0);
 
-let down=Math.max(-d,0);
+let dn=Math.max(-d,0);
 
 if(i<=n){
 
-g+=up/n;
+g+=u/n;
 
-l+=down/n;
+l+=dn/n;
 
 }else{
 
-g=(g*(n-1)+up)/n;
+g=(g*(n-1)+u)/n;
 
-l=(l*(n-1)+down)/n;
+l=(l*(n-1)+dn)/n;
 
 }
 
-out[i]=
-
-l?
+o[i]=l?
 
 100-100/(1+g/l):
 
@@ -600,7 +264,7 @@ l?
 
 }
 
-return out;
+return o;
 
 }
 
@@ -610,61 +274,17 @@ let e12=ema(a,12);
 
 let e26=ema(a,26);
 
-let m=a.map(
+let m=a.map((_,i)=>e12[i]-e26[i]);
 
-(_,i)=>e12[i]-e26[i]
+let s=ema(m,9);
 
-);
-
-let signal=ema(m,9);
-
-return{
-
-hist:m.map(
-
-(x,i)=>x-signal[i]
-
-)
-
-};
-
-}
-
-function atr(h,l,c,n=14){
-
-let tr=[];
-
-for(let i=0;i<c.length;i++){
-
-let p=i?c[i-1]:c[i];
-
-tr.push(
-
-Math.max(
-
-h[i]-l[i],
-
-Math.abs(h[i]-p),
-
-Math.abs(l[i]-p)
-
-)
-
-);
-
-}
-
-return ema(tr,n);
+return m.map((x,i)=>x-s[i]);
 
 }
 
 function adx(h,l,c,n=14){
 
-let tr=[];
-
-let plus=[];
-
-let minus=[];
+let tr=[],p=[],m=[];
 
 for(let i=0;i<c.length;i++){
 
@@ -672,9 +292,9 @@ if(i===0){
 
 tr.push(0);
 
-plus.push(0);
+p.push(0);
 
-minus.push(0);
+m.push(0);
 
 continue;
 
@@ -682,11 +302,9 @@ continue;
 
 let up=h[i]-h[i-1];
 
-let down=l[i-1]-l[i];
+let dn=l[i-1]-l[i];
 
-tr.push(
-
-Math.max(
+tr.push(Math.max(
 
 h[i]-l[i],
 
@@ -694,41 +312,31 @@ Math.abs(h[i]-c[i-1]),
 
 Math.abs(l[i]-c[i-1])
 
-)
+));
 
-);
+p.push(up>dn&&up>0?up:0);
 
-plus.push(
-
-up>down&&up>0?up:0
-
-);
-
-minus.push(
-
-down>up&&down>0?down:0
-
-);
+m.push(dn>up&&dn>0?dn:0);
 
 }
 
 let T=ema(tr,n);
 
-let P=ema(plus,n);
+let P=ema(p,n);
 
-let M=ema(minus,n);
+let M=ema(m,n);
 
-return T.map((t,i)=>{
+return T.map((x,i)=>{
 
-if(!t)return 0;
+if(!x)return 0;
 
-let p=100*P[i]/t;
+let a=100*P[i]/x;
 
-let m=100*M[i]/t;
+let b=100*M[i]/x;
 
-return p+m?
+return a+b?
 
-100*Math.abs(p-m)/(p+m):
+100*Math.abs(a-b)/(a+b):
 
 0;
 
@@ -736,21 +344,15 @@ return p+m?
 
 }
 
-/* ==============================
-
-TEKNİK ANALİZ
-
-============================== */
-
 function analyze(raw){
 
-let c=raw.map(x=>Number(x[4]));
+let c=raw.map(x=>+x[4]);
 
-let h=raw.map(x=>Number(x[2]));
+let h=raw.map(x=>+x[2]);
 
-let l=raw.map(x=>Number(x[3]));
+let l=raw.map(x=>+x[3]);
 
-let v=raw.map(x=>Number(x[5]));
+let v=raw.map(x=>+x[5]);
 
 let i=c.length-1;
 
@@ -764,63 +366,41 @@ let R=rsi(c);
 
 let M=macd(c);
 
-let A=atr(h,l,c);
-
 let D=adx(h,l,c);
 
-let avgVol=
-
-v.slice(-20)
+let avg=v.slice(-20)
 
 .reduce((a,b)=>a+b,0)/20;
 
-let score=50;
+let s=50;
 
 let why=[];
 
-function add(n,text){
+function add(n,t){
 
-score+=n;
+s+=n;
 
-why.push(text);
+why.push(t);
 
 }
 
-if(c[i]>e20[i])
+if(c[i]>e20[i])add(7,"Fiyat EMA20 üstünde");
 
-add(7,"Fiyat EMA20 üstünde");
+else add(-5,"Fiyat EMA20 altında");
 
-else
+if(e20[i]>e50[i])add(8,"EMA20 > EMA50");
 
-add(-5,"Fiyat EMA20 altında");
+else add(-6,"EMA20 < EMA50");
 
-if(e20[i]>e50[i])
+if(e50[i]>e200[i])add(8,"EMA50 > EMA200");
 
-add(8,"EMA20 > EMA50");
+else add(-7,"Uzun trend zayıf");
 
-else
+if(M[i]>0)add(8,"MACD pozitif");
 
-add(-6,"EMA20 < EMA50");
+else add(-7,"MACD negatif");
 
-if(e50[i]>e200[i])
-
-add(8,"EMA50 > EMA200");
-
-else
-
-add(-7,"Uzun trend zayıf");
-
-if(M.hist[i]>0)
-
-add(8,"MACD pozitif");
-
-else
-
-add(-7,"MACD negatif");
-
-if(M.hist[i]>M.hist[i-1])
-
-add(4,"MACD ivmesi artıyor");
+if(M[i]>M[i-1])add(4,"MACD ivmesi artıyor");
 
 if(R[i]>=50&&R[i]<=68)
 
@@ -838,31 +418,21 @@ if(D[i]>25)
 
 add(7,"ADX güçlü");
 
-if(v[i]>avgVol*1.5)
+if(v[i]>avg*1.5)
 
-add(8,"Hacim patlaması");
+add(8,"Hacim artışı");
 
-score=
-
-Math.max(
-
-0,
-
-Math.min(100,Math.round(score))
-
-);
+s=Math.max(0,Math.min(100,Math.round(s)));
 
 return{
 
-score,
+score:s,
 
 price:c[i],
 
 rsi:R[i],
 
-macd:M.hist[i],
-
-atr:A[i],
+macd:M[i],
 
 adx:D[i],
 
@@ -872,201 +442,77 @@ ema50:e50[i],
 
 ema200:e200[i],
 
-stop:c[i]-2*A[i],
-
-why:why.slice(-8)
+why:why
 
 };
 
 }
 
-/* ==============================
+/* =========================
 
-BINANCE MARKET VERİSİ
+ANA SAYFA
 
-============================== */
+========================= */
 
-async function getMarket(){
+function dash(){
 
-const data=
+app.innerHTML=`
 
-await binance("ticker/24hr");
+<div class="panel">
 
-return data.filter(x=>
+<div class="big">AKKUŞ GELECEK V11</div>
 
-x.symbol.endsWith("USDT")&&
+<p class="explain">
 
-!x.symbol.includes("UP")&&
+Canlı Binance verisi kullanan kripto analiz merkezi.
 
-!x.symbol.includes("DOWN")&&
+</p>
 
-!x.symbol.includes("BULL")&&
+</div>
 
-!x.symbol.includes("BEAR")&&
+<div class="panel">
 
-Number(x.quoteVolume)>10000
+<h2>Hızlı Başlangıç</h2>
 
-);
+<div class="list">
+
+<div class="row">
+
+<b>₿ Kripto Analiz</b>
+
+<button onclick="tab('crypto')">Aç →</button>
+
+</div>
+
+<div class="row">
+
+<b>🔥 100X Radar</b>
+
+<button onclick="tab('radar')">Tara →</button>
+
+</div>
+
+<div class="row">
+
+<b>🇹🇷 BIST</b>
+
+<button onclick="tab('bist')">Aç →</button>
+
+</div>
+
+</div>
+
+</div>
+
+`;
 
 }
 
-/* ==============================
+/* =========================
 
-COIN LISTESİ
+RADAR EKRANI
 
-============================== */
-
-const EXCLUDE=[
-
-"USDT",
-
-"USDC",
-
-"BUSD",
-
-"FDUSD",
-
-"TUSD",
-
-"USDP",
-
-"DAI",
-
-"EUR",
-
-"TRY",
-
-"BRL",
-
-"GBP",
-
-"JPY",
-
-"AUD",
-
-"AEUR"
-
-];
-
-/* ==============================
-
-RADAR SKORU
-
-============================== */
-
-function radarScore(market,tech){
-
-let volume=Number(market.quoteVolume||0);
-
-let price=Number(market.lastPrice||0);
-
-let change=Number(market.priceChangePercent||0);
-
-let score=0;
-
-/*
-
-TEKNİK
-
-*/
-
-score+=tech.score*0.45;
-
-/*
-
-HACİM
-
-*/
-
-let volumeScore;
-
-if(volume>=100e6)
-
-volumeScore=20;
-
-else if(volume>=25e6)
-
-volumeScore=18;
-
-else if(volume>=10e6)
-
-volumeScore=15;
-
-else if(volume>=3e6)
-
-volumeScore=12;
-
-else if(volume>=1e6)
-
-volumeScore=9;
-
-else if(volume>=100e3)
-
-volumeScore=6;
-
-else
-
-volumeScore=2;
-
-score+=volumeScore;
-
-/*
-
-MOMENTUM
-
-*/
-
-let momentum=0;
-
-if(change>=15)momentum=15;
-
-else if(change>=8)momentum=12;
-
-else if(change>=4)momentum=9;
-
-else if(change>=1)momentum=6;
-
-else if(change>=0)momentum=3;
-
-else if(change<=-10)momentum=0;
-
-else momentum=1;
-
-score+=momentum;
-
-/*
-
-VOLATİLİTE / 100X POTANSİYELİ
-
-*/
-
-let volatilityScore=0;
-
-if(change>=5)volatilityScore=10;
-
-else if(change>=2)volatilityScore=8;
-
-else if(change>=0)volatilityScore=5;
-
-else volatilityScore=2;
-
-score+=volatilityScore;
-
-return Math.max(
-
-0,
-
-Math.min(100,Math.round(score))
-
-);
-
-}
-
-/* ==============================
-
-RADAR
-
-============================== */
+========================= */
 
 function radar(){
 
@@ -1074,27 +520,23 @@ app.innerHTML=`
 
 <div class="panel">
 
-<h2>🔥 100X Radar V10</h2>
+<h2>🔥 100X Radar V11</h2>
 
 <p class="explain">
 
-Bu sürümde radarın ana verisi
+Bu sürümde önce Binance bağlantısı test edilir.
 
-doğrudan Binance piyasasından alınır.
-
-CoinGecko verisi gelmedi diye
-
-adaylar elenmez.
+Sonra adaylar tek tek teknik olarak taranır.
 
 </p>
 
 <button
 
-class="controls"
+style="width:100%;background:#5d7cff;color:white;border:0;border-radius:12px;padding:13px;font-weight:800"
 
 onclick="runRadar()">
 
-Tarama Başlat
+🔥 TARAMAYI BAŞLAT
 
 </button>
 
@@ -1106,11 +548,11 @@ Tarama Başlat
 
 }
 
-/* ==============================
+/* =========================
 
-RADAR ÇALIŞTIR
+RADAR
 
-============================== */
+========================= */
 
 async function runRadar(){
 
@@ -1118,19 +560,9 @@ const box=document.getElementById("rad");
 
 box.innerHTML=`
 
-<div class="panel">
+<div class="panel loading">
 
-<div class="loading">
-
-Binance marketleri taranıyor... ⏳
-
-</div>
-
-<div class="progress">
-
-<div id="pg"></div>
-
-</div>
+🔌 Binance bağlantısı test ediliyor...
 
 </div>
 
@@ -1138,37 +570,43 @@ Binance marketleri taranıyor... ⏳
 
 try{
 
-/*
+/* TEST */
 
-TEK API İSTEĞİYLE
+const ping=await api("ping");
 
-24H MARKETLER
+box.innerHTML=`
 
-*/
+<div class="panel loading">
 
-const markets=
+✅ Binance bağlantısı başarılı.<br>
 
-await getMarket();
+Marketler alınıyor...
 
-if(!markets.length){
+</div>
 
-throw new Error(
+`;
 
-"Binance market verisi boş döndü."
+/* MARKETLER */
+
+const tickers=
+
+await api("ticker/24hr");
+
+/* SADECE USDT */
+
+let markets=
+
+tickers.filter(x=>
+
+x.symbol.endsWith("USDT") &&
+
+Number(x.quoteVolume)>100000
 
 );
 
-}
+/* HACME GÖRE */
 
-/*
-
-EN İLGİNÇ MARKETLER
-
-*/
-
-markets.sort(
-
-(a,b)=>
+markets.sort((a,b)=>
 
 Number(b.quoteVolume)-
 
@@ -1178,47 +616,43 @@ Number(a.quoteVolume)
 
 /*
 
-İlk 40 likit aday.
+İlk 25 market.
+
+Böylece API aşırı yüklenmez.
 
 */
 
-let candidates=
-
-markets
-
-.filter(x=>{
-
-let base=
-
-x.symbol.replace("USDT","");
-
-return !EXCLUDE.includes(base);
-
-})
-
-.slice(0,40);
-
-/*
-
-TEKNİK TARAMA
-
-*/
+markets=markets.slice(0,25);
 
 let results=[];
 
-for(let i=0;i<candidates.length;i++){
+/* TEKNİK TARAMA */
 
-let m=candidates[i];
+for(let i=0;i<markets.length;i++){
+
+const m=markets[i];
+
+box.innerHTML=`
+
+<div class="panel loading">
+
+🔎 Tarama:
+
+${i+1}/${markets.length}
+
+<br><br>
+
+<b>${m.symbol}</b>
+
+</div>
+
+`;
 
 try{
 
 const raw=
 
-await binance(
-
-"klines",
-
-{
+await api("klines",{
 
 symbol:m.symbol,
 
@@ -1226,27 +660,61 @@ interval:"4h",
 
 limit:220
 
-}
-
-);
+});
 
 if(!raw||raw.length<200)
 
 continue;
 
-const tech=
+const x=analyze(raw);
 
-analyze(raw);
+let score=x.score;
 
-const score=
+/*
 
-radarScore(m,tech);
+HACİM BONUSU
+
+*/
+
+const vol=Number(m.quoteVolume);
+
+if(vol>50e6)score+=10;
+
+else if(vol>10e6)score+=7;
+
+else if(vol>3e6)score+=4;
+
+/*
+
+MOMENTUM BONUSU
+
+*/
+
+const change=Number(m.priceChangePercent);
+
+if(change>=10)score+=10;
+
+else if(change>=5)score+=7;
+
+else if(change>=2)score+=4;
+
+else if(change<0)score-=2;
+
+score=
+
+Math.max(
+
+0,
+
+Math.min(100,Math.round(score))
+
+);
 
 results.push({
 
-market:m,
+m,
 
-tech,
+x,
 
 score
 
@@ -1254,31 +722,9 @@ score
 
 }catch(e){}
 
-/*
-
-İLERLEME
-
-*/
-
-const pg=
-
-document.getElementById("pg");
-
-if(pg){
-
-pg.style.width=
-
-((i+1)/candidates.length*100)+"%";
-
 }
 
-}
-
-/*
-
-SIRALA
-
-*/
+/* SIRALA */
 
 results.sort(
 
@@ -1286,21 +732,11 @@ results.sort(
 
 );
 
-/*
+/* İLK 12 */
 
-İlk 12
+results=results.slice(0,12);
 
-*/
-
-results=
-
-results.slice(0,12);
-
-/*
-
-HİÇBİR ŞEY YOKSA
-
-*/
+/* SONUÇ */
 
 if(!results.length){
 
@@ -1308,17 +744,27 @@ box.innerHTML=`
 
 <div class="panel">
 
-<h2>⚠️ Teknik aday bulunamadı</h2>
+<h2>⚠️ Teknik veri alınamadı</h2>
 
 <p class="explain">
 
-Binance marketleri geldi fakat
+Binance bağlantısı çalışıyor ancak
 
-teknik mum verisi alınamadı.
+mum verileri alınamadı.
 
-Tekrar Tarama Başlat.
+Aşağıdaki butonla tekrar deneyebilirsin.
 
 </p>
+
+<button
+
+style="width:100%;padding:12px"
+
+onclick="runRadar()">
+
+Tekrar Tara
+
+</button>
 
 </div>
 
@@ -1328,27 +774,15 @@ return;
 
 }
 
-/*
-
-SONUÇ
-
-*/
-
 box.innerHTML=`
 
 <div class="panel">
 
-<h2>🏆 En Güçlü Teknik Adaylar</h2>
+<h2>🏆 En Güçlü Adaylar</h2>
 
 <p class="explain">
 
-${results.length} aday bulundu.
-
-V10 önce teknik yapıyı tarıyor.
-
-Market-cap / FDV verisi olmayan
-
-coinleri bu nedenle dışarı atmıyor.
+${results.length} teknik aday bulundu.
 
 </p>
 
@@ -1360,11 +794,7 @@ coinleri bu nedenle dışarı atmıyor.
 
 ${results.map((z,i)=>{
 
-const m=z.market;
-
-const t=z.tech;
-
-let color=
+let c=
 
 z.score>=75?
 
@@ -1376,17 +806,9 @@ z.score>=55?
 
 "red";
 
-let risk=
+let symbol=
 
-z.score>=75?
-
-"YÜKSEK MOMENTUM":
-
-z.score>=55?
-
-"ORTA":
-
-"ZAYIF";
+z.m.symbol.replace("USDT","");
 
 return`
 
@@ -1394,15 +816,13 @@ return`
 
 <div>
 
-<b>
-
-${i+1}. ${m.symbol.replace("USDT","")}
-
-</b>
+<b>${i+1}. ${symbol}</b>
 
 <span class="pill">
 
-${risk}
+${z.score>=75?"GÜÇLÜ":
+
+z.score>=55?"İZLE":"ZAYIF"}
 
 </span>
 
@@ -1410,7 +830,7 @@ ${risk}
 
 Fiyat:
 
-${fmt(m.lastPrice,8)}
+${fmt(z.m.lastPrice,8)}
 
 </div>
 
@@ -1418,11 +838,15 @@ ${fmt(m.lastPrice,8)}
 
 24H Hacim:
 
-${money(m.quoteVolume)}
+${money(z.m.quoteVolume)}
 
-· Değişim:
+</div>
 
-${fmt(m.priceChangePercent,2)}%
+<div class="muted">
+
+24H Değişim:
+
+${fmt(z.m.priceChangePercent,2)}%
 
 </div>
 
@@ -1430,19 +854,19 @@ ${fmt(m.priceChangePercent,2)}%
 
 <span class="badge">
 
-Teknik ${t.score}/100
+Teknik ${z.x.score}/100
 
 </span>
 
 <span class="badge">
 
-RSI ${fmt(t.rsi,1)}
+RSI ${fmt(z.x.rsi,1)}
 
 </span>
 
 <span class="badge">
 
-ADX ${fmt(t.adx,1)}
+ADX ${fmt(z.x.adx,1)}
 
 </span>
 
@@ -1452,13 +876,17 @@ ADX ${fmt(t.adx,1)}
 
 <span class="badge">
 
-EMA20 ${t.price>t.ema20?"ÜSTÜ":"ALTI"}
+EMA20:
+
+${z.x.price>z.x.ema20?"ÜSTÜ":"ALTI"}
 
 </span>
 
 <span class="badge">
 
-MACD ${t.macd>0?"POZİTİF":"NEGATİF"}
+MACD:
+
+${z.x.macd>0?"POZİTİF":"NEGATİF"}
 
 </span>
 
@@ -1466,7 +894,7 @@ MACD ${t.macd>0?"POZİTİF":"NEGATİF"}
 
 </div>
 
-<div class="score ${color}">
+<div class="score ${c}">
 
 ${z.score}/100
 
@@ -1484,39 +912,21 @@ ${z.score}/100
 
 <div class="panel">
 
-<h2>🎯 Sonraki geliştirme</h2>
+<h2>⚠️ V11 Notu</h2>
 
 <p class="explain">
 
-Bu V10'da önce radarın
+Bu sürümün amacı önce veri akışını
 
-sağlam şekilde sonuç üretmesini
+sağlamlaştırmak.
 
-sağlıyoruz.
+Market Cap, FDV, ATH Market Cap,
 
-Bir sonraki aşamada bu çalışan
+token unlock ve gerçek 100X
 
-radarın üzerine:
+gerçekçilik hesabını bir sonraki
 
-<br><br>
-
-• Market Cap<br>
-
-• FDV<br>
-
-• Dolaşımdaki arz<br>
-
-• ATH Market Cap<br>
-
-• Token unlock<br>
-
-• 100X hedefi<br>
-
-• 100X gerçekçilik skoru<br>
-
-• Risk skoru
-
-eklenebilir.
+katmanda ekleyeceğiz.
 
 </p>
 
@@ -1526,13 +936,11 @@ eklenebilir.
 
 }catch(e){
 
-console.error(e);
-
 box.innerHTML=`
 
 <div class="panel">
 
-<h2>❌ Radar bağlantı hatası</h2>
+<h2>❌ Binance bağlantı hatası</h2>
 
 <p class="explain">
 
@@ -1540,7 +948,13 @@ ${e.message}
 
 </p>
 
-<button onclick="runRadar()">
+<br>
+
+<button
+
+style="width:100%;padding:12px"
+
+onclick="runRadar()">
 
 Tekrar Dene
 
@@ -1554,11 +968,11 @@ Tekrar Dene
 
 }
 
-/* ==============================
+/* =========================
 
 KRİPTO
 
-============================== */
+========================= */
 
 function crypto(){
 
@@ -1566,7 +980,7 @@ app.innerHTML=`
 
 <div class="panel">
 
-<h2>₿ Canlı Kripto Analizi</h2>
+<h2>₿ Canlı Kripto</h2>
 
 <div class="controls">
 
@@ -1606,17 +1020,19 @@ app.innerHTML=`
 
 </select>
 
+</div>
+
+<br>
+
 <button
 
-class="wide"
+style="width:100%;background:#5d7cff;color:white;border:0;border-radius:12px;padding:12px;font-weight:800"
 
 onclick="loadCrypto()">
 
 Canlı Analiz Et
 
 </button>
-
-</div>
 
 </div>
 
@@ -1630,6 +1046,8 @@ loadCrypto();
 
 async function loadCrypto(){
 
+const out=document.getElementById("out");
+
 const symbol=
 
 document.getElementById("sym").value;
@@ -1638,41 +1056,25 @@ const interval=
 
 document.getElementById("int").value;
 
-const out=
-
-document.getElementById("out");
-
 out.innerHTML=
 
-`<div class="panel loading">
-
-Analiz ediliyor...
-
-</div>`;
+`<div class="panel loading">Veri alınıyor...</div>`;
 
 try{
 
 const raw=
 
-await binance(
-
-"klines",
-
-{
+await api("klines",{
 
 symbol,
 
 interval,
 
-limit:260
+limit:220
 
-}
+});
 
-);
-
-const x=
-
-analyze(raw);
+const x=analyze(raw);
 
 const dir=
 
@@ -1702,55 +1104,15 @@ out.innerHTML=`
 
 <div class="panel">
 
-<div class="hero">
-
-<div>
-
-<div class="muted">
-
-${symbol} · ${interval}
-
-</div>
-
 <div class="big">
 
 ${fmt(x.price,8)}
 
 </div>
 
-</div>
+<div class="${color}" style="font-size:22px;font-weight:900">
 
-<div class="${color} direction">
-
-${dir}
-
-<div class="muted">
-
-Teknik Skor
-
-</div>
-
-<div>
-
-${x.score}/100
-
-</div>
-
-</div>
-
-</div>
-
-<br>
-
-<div class="bar">
-
-<div
-
-class="fill"
-
-style="width:${x.score}%">
-
-</div>
+${dir} · ${x.score}/100
 
 </div>
 
@@ -1806,22 +1168,6 @@ style="width:${x.score}%">
 
 </div>
 
-<div class="metric">
-
-<small>ATR</small>
-
-<b>${fmt(x.atr,8)}</b>
-
-</div>
-
-<div class="metric">
-
-<small>2× ATR Stop</small>
-
-<b>${fmt(x.stop,8)}</b>
-
-</div>
-
 </div>
 
 </div>
@@ -1842,31 +1188,23 @@ ${x.why.join(" · ")}
 
 }catch(e){
 
-out.innerHTML=`
+out.innerHTML=
 
-<div class="panel">
+`<div class="panel">
 
-<h2>⚠️ Veri alınamadı</h2>
+❌ ${e.message}
 
-<p class="explain">
-
-${e.message}
-
-</p>
-
-</div>
-
-`;
+</div>`;
 
 }
 
 }
 
-/* ==============================
+/* =========================
 
 BIST
 
-============================== */
+========================= */
 
 function bist(){
 
@@ -1878,39 +1216,11 @@ app.innerHTML=`
 
 <p class="explain">
 
-BIST için lisanslı gerçek zamanlı
+BIST veri bağlantısı sonraki aşamada
 
-veri bağlantısı henüz eklenmedi.
+eklenecek.
 
 </p>
-
-<div class="grid">
-
-<div class="metric">
-
-<small>F/K</small>
-
-<b>Bekliyor</b>
-
-</div>
-
-<div class="metric">
-
-<small>PD/DD</small>
-
-<b>Bekliyor</b>
-
-</div>
-
-<div class="metric">
-
-<small>Teknik</small>
-
-<b>Hazır</b>
-
-</div>
-
-</div>
 
 </div>
 
@@ -1918,25 +1228,19 @@ veri bağlantısı henüz eklenmedi.
 
 }
 
-/* ==============================
+/* =========================
 
 TAB
 
-============================== */
+========================= */
 
 function tab(t){
 
-document
+document.querySelectorAll("nav button")
 
-.querySelectorAll("nav button")
+.forEach(x=>x.classList.remove("active"));
 
-.forEach(b=>
-
-b.classList.remove("active")
-
-);
-
-const ids={
+document.getElementById({
 
 dash:"nDash",
 
@@ -1946,33 +1250,13 @@ radar:"nRadar",
 
 bist:"nBist"
 
-};
+}[t]).classList.add("active");
 
-document
-
-.getElementById(ids[t])
-
-.classList.add("active");
-
-({
-
-dash,
-
-crypto,
-
-radar,
-
-bist
-
-})[t]();
+({dash,crypto,radar,bist})[t]();
 
 }
 
-/* ==============================
-
-BAŞLANGIÇ
-
-============================== */
+/* BAŞLAT */
 
 dash();
 
