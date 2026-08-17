@@ -9,61 +9,71 @@
 <style>
 :root{--bg:#07101d;--card:#0e1a2b;--line:#1c2b43;--text:#f3f7ff;--muted:#8ea0ba;--green:#35e59a;--red:#ff6076;--yellow:#ffd166;--blue:#5d7cff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07101d,#08101c);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:18px 16px 8px;position:sticky;top:0;z-index:5;background:#07101dee;backdrop-filter:blur(14px);border-bottom:1px solid #102038}
+header{padding:18px 16px 10px;position:sticky;top:0;z-index:5;background:#07101dee;backdrop-filter:blur(14px);border-bottom:1px solid #102038}
 .logo{font-size:24px;font-weight:900}.tag{font-size:11px;color:var(--muted);margin-top:3px}
-nav{display:flex;gap:8px;padding:10px 12px;overflow:auto;position:sticky;top:78px;z-index:4;background:#07101dec}
+nav{display:flex;gap:8px;padding:10px 12px;overflow:auto;position:sticky;top:74px;z-index:4;background:#07101dec}
 nav button{white-space:nowrap;background:#101d31;color:#b9c7dc;border:1px solid var(--line);border-radius:12px;padding:9px 13px}
 nav button.active{background:#315efb;color:white;border-color:#315efb}
 main{padding:0 12px 30px}.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:10px}
-h2{font-size:16px;margin:0 0 12px}.hero{display:grid;grid-template-columns:1fr auto;gap:10px}.hero .big{font-size:31px;font-weight:900}.muted{color:var(--muted);font-size:12px}.direction{font-size:20px;font-weight:900;text-align:right}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls select,.controls button,.search{width:100%;background:#0a1526;color:white;border:1px solid var(--line);border-radius:12px;padding:11px}
-.controls button{background:var(--blue);border:0;font-weight:800}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid #18263b}th{color:#71839e;font-weight:600}.right{text-align:right}
+h2{font-size:16px;margin:0 0 12px}.hero{display:grid;grid-template-columns:1fr auto;gap:10px}.big{font-size:30px;font-weight:900}.muted{color:var(--muted);font-size:12px}.direction{font-size:20px;font-weight:900;text-align:right}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls select,.controls button,.search{width:100%;background:#0a1526;color:white;border:1px solid var(--line);border-radius:12px;padding:11px}.controls button{background:var(--blue);border:0;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric{background:#091322;border-radius:11px;padding:9px}.metric small{display:block;color:#71839e;font-size:10px;margin-bottom:4px}.metric b{font-size:13px}
 .bar{height:9px;background:#17253a;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:20px}.explain{font-size:11px;color:#a9b7ca;line-height:1.5}
-input{font-size:14px}
-footer{text-align:center;color:#667995;font-size:10px;padding:15px}
+button{cursor:pointer}.wide{grid-column:1/-1}.list{display:flex;flex-direction:column;gap:8px}.row{display:grid;grid-template-columns:1fr auto;align-items:center;background:#091322;padding:11px;border-radius:12px}.score{font-weight:900}.pill{font-size:10px;padding:4px 7px;border-radius:8px;background:#15243a;margin-left:6px}
+canvas{width:100%;height:180px;background:#091322;border-radius:12px}.small{font-size:10px}
 </style>
 </head>
 <body>
-<header><div class="logo">AKKUŞ GELECEK</div><div class="tag">Bitcoin + BIST · Teknik + Temel Analiz Motoru</div></header>
+<header><div class="logo">AKKUŞ GELECEK</div><div class="tag">V2 · Canlı Kripto + Teknik Analiz + 100X Radar</div></header>
 <nav>
 <button id="nDash" class="active" onclick="tab('dash')">Ana Sayfa</button>
-<button id="nCrypto" onclick="tab('crypto')">Bitcoin / Kripto</button>
-<button id="nBist" onclick="tab('bist')">BIST</button>
-<button id="nWatch" onclick="tab('watch')">Takip Listem</button>
+<button id="nCrypto" onclick="tab('crypto')">₿ Kripto</button>
+<button id="nRadar" onclick="tab('radar')">🔥 100X Radar</button>
+<button id="nBist" onclick="tab('bist')">🇹🇷 BIST</button>
 </nav>
 <main id="app"></main>
-<footer>Akkuş Gelecek bir analiz aracıdır; yatırım tavsiyesi veya kesin getiri vaadi değildir.</footer>
+<footer style="text-align:center;color:#667995;font-size:10px;padding:15px">Analizler yatırım tavsiyesi değildir. Veriler gecikmeli olabilir.</footer>
 <script>
-const app=document.getElementById("app"), tabs=["dash","crypto","bist","watch"];
-let state={tab:"dash",symbol:"BTCUSDT",interval:"1h",bistSymbol:"THYAO",price:null,live:null};
+const app=document.getElementById("app");
 const api="https://api.binance.com/api/v3/";
-const f=(x,d=2)=>Number(x).toLocaleString("tr-TR",{maximumFractionDigits:d});
+const fmt=(x,d=2)=>Number(x).toLocaleString("tr-TR",{maximumFractionDigits:d});
 const cls=s=>s==="AL"?"green":s==="SAT"?"red":"yellow";
-async function get(path,params={}){let u=new URL(api+path);for(const[k,v]of Object.entries(params))u.searchParams.set(k,v);let r=await fetch(u);if(!r.ok)throw Error("Veri");return r.json()}
+async function get(path,params={}){let u=new URL(api+path);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));let r=await fetch(u);if(!r.ok)throw Error("API");return r.json()}
 function ema(a,n){let k=2/(n+1),e=a[0],o=[e];for(let i=1;i<a.length;i++){e=a[i]*k+e*(1-k);o.push(e)}return o}
+function sma(a,n){return a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n)}
 function rsi(a,n=14){let g=0,l=0,o=Array(a.length).fill(50);for(let i=1;i<a.length;i++){let d=a[i]-a[i-1],u=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=u/n;l+=dn/n}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+dn)/n}o[i]=l?100-100/(1+g/l):100}return o}
-function macd(a){let m=ema(a,12).map((x,i)=>x-ema(a,26)[i]),s=ema(m,9);return [m,s,m.map((x,i)=>x-s[i])]}
-function atr(h,l,c,n=14){let t=c.map((x,i)=>{let p=i?c[i-1]:x;return Math.max(h[i]-l[i],Math.abs(h[i]-p),Math.abs(l[i]-p))});return ema(t,n)}
-function score(raw){let c=raw.map(x=>+x[4]),h=raw.map(x=>+x[2]),l=raw.map(x=>+x[3]),v=raw.map(x=>+x[5]),i=c.length-1,e20=ema(c,20),e50=ema(c,50),e200=ema(c,200),R=rsi(c),[M,S,H]=macd(c),A=atr(h,l,c);let s=0,why=[];
-if(c[i]>e20[i]){s+=8;why.push("EMA20 üstü")}if(e20[i]>e50[i]){s+=8;why.push("EMA20 > EMA50")}if(e50[i]>e200[i]){s+=9;why.push("EMA50 > EMA200")}if(c[i]>e200[i]){s+=6;why.push("EMA200 üstü")}
-if(M[i]>S[i]){s+=9;why.push("MACD pozitif")}if(H[i]>H[i-1]){s+=4;why.push("MACD ivmesi artıyor")}
-if(R[i]>=50&&R[i]<=68){s+=10;why.push("RSI dengeli")}else if(R[i]>=40){s+=5;why.push("RSI toparlanıyor")}else if(R[i]>78)s-=7;
-let av=v.slice(-20).reduce((a,b)=>a+b,0)/20;if(v[i]>av*1.3){s+=10;why.push("Hacim güçlü")}if(c[i]>c[i-1]){s+=4;why.push("Kısa vadeli momentum pozitif")}
-s=Math.max(0,Math.min(100,s));return {s,R:R[i],M:H[i],A:A[i],stop:c[i]-2*A[i],why:why.slice(0,8),dir:s>=75?"AL":s>=55?"İZLE":"SAT",price:c[i]};
+function macd(a){let e12=ema(a,12),e26=ema(a,26),m=a.map((_,i)=>e12[i]-e26[i]),s=ema(m,9);return {m,s,h:m.map((x,i)=>x-s[i])}}
+function atr(h,l,c,n=14){let tr=c.map((x,i)=>{let p=i?c[i-1]:x;return Math.max(h[i]-l[i],Math.abs(h[i]-p),Math.abs(l[i]-p))});return ema(tr,n)}
+function bb(c,n=20,k=2){let mid=sma(c,n),up=[],lo=[];for(let i=0;i<c.length;i++){if(i<n-1){up.push(null);lo.push(null);continue}let z=c.slice(i-n+1,i+1),m=mid[i],sd=Math.sqrt(z.reduce((q,v)=>q+(v-m)**2,0)/n);up.push(m+k*sd);lo.push(m-k*sd)}return {mid,up,lo}}
+function stochastic(h,l,c,n=14){return c.map((x,i)=>{if(i<n-1)return 50;let hi=Math.max(...h.slice(i-n+1,i+1)),lo=Math.min(...l.slice(i-n+1,i+1));return hi===lo?50:(x-lo)/(hi-lo)*100})}
+function adx(h,l,c,n=14){let tr=[],plus=[],minus=[];for(let i=0;i<c.length;i++){if(!i){tr.push(0);plus.push(0);minus.push(0);continue}let up=h[i]-h[i-1],dn=l[i-1]-l[i];tr.push(Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));plus.push(up>dn&&up>0?up:0);minus.push(dn>up&&dn>0?dn:0)}let T=ema(tr,n),P=ema(plus,n),M=ema(minus,n);return T.map((t,i)=>{if(!t)return 0;let p=100*P[i]/t,m=100*M[i]/t;return p+m?100*Math.abs(p-m)/(p+m):0})}
+function analyze(raw){
+let c=raw.map(x=>+x[4]),h=raw.map(x=>+x[2]),l=raw.map(x=>+x[3]),v=raw.map(x=>+x[5]),i=c.length-1;
+let e20=ema(c,20),e50=ema(c,50),e200=ema(c,200),R=rsi(c),M=macd(c),A=atr(h,l,c),B=bb(c),K=stochastic(h,l,c),D=adx(h,l,c),av=v.slice(-20).reduce((a,b)=>a+b,0)/20;
+let s=50,why=[];
+function add(n,t){s+=n;why.push(t)}
+if(c[i]>e20[i])add(7,"fiyat EMA20 üstünde");else add(-5,"fiyat EMA20 altında");
+if(e20[i]>e50[i])add(8,"EMA20 > EMA50");else add(-6,"EMA20 < EMA50");
+if(e50[i]>e200[i])add(8,"EMA50 > EMA200");else add(-7,"uzun trend zayıf");
+if(M.h[i]>0)add(8,"MACD histogram pozitif");else add(-7,"MACD negatif");
+if(M.h[i]>M.h[i-1])add(4,"MACD ivmesi artıyor");
+if(R[i]>=50&&R[i]<=68)add(9,"RSI sağlıklı bölgede");else if(R[i]<35)add(5,"RSI aşırı satıma yakın");else if(R[i]>75)add(-6,"RSI aşırı alım");
+if(K[i]<25)add(5,"Stochastic düşük");else if(K[i]>80)add(-4,"Stochastic yüksek");
+if(D[i]>25)add(7,"ADX trend gücü yüksek");
+if(v[i]>av*1.5)add(8,"hacim patlaması");
+if(B.up[i]&&c[i]>B.up[i])add(-3,"Bollinger üst bandı aşılmış");else if(B.lo[i]&&c[i]<B.lo[i])add(3,"Bollinger alt banda yakın");
+s=Math.max(0,Math.min(100,Math.round(s)));
+return {s,dir:s>=75?"AL":s>=55?"İZLE":"SAT",price:c[i],rsi:R[i],macd:M.h[i],atr:A[i],adx:D[i],stoch:K[i],e20:e20[i],e50:e50[i],e200:e200[i],stop:c[i]-2*A[i],why:why.slice(-8),c};
 }
 async function crypto(){
-app.innerHTML=`<div class="panel"><h2>Canlı Kripto Analizi</h2><div class="controls"><select id="sym"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>AVAXUSDT</option></select><select id="int"><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select><button onclick="loadCrypto()" class="full">Analiz Et</button></div></div><div id="cryptoOut"></div>`;
-}
-async function loadCrypto(){let s=document.getElementById("sym").value,interval=document.getElementById("int").value;let raw=await get("klines",{symbol:s,interval,limit:220}),x=score(raw);state.symbol=s;state.price=x.price;document.getElementById("cryptoOut").innerHTML=`<div class="panel"><div class="hero"><div><div class="muted">${s} · ${interval}</div><div class="big">${f(x.price,6)}</div></div><div class="${cls(x.dir)} direction">${x.dir}<div class="muted">Skor</div><div>${x.s}/100</div></div></div><br><div class="bar"><div class="fill" style="width:${x.s}%"></div></div><br><div class="grid"><div class="metric"><small>RSI</small><b>${f(x.R)}</b></div><div class="metric"><small>MACD Hist.</small><b>${f(x.M,6)}</b></div><div class="metric"><small>ATR</small><b>${f(x.A,6)}</b></div><div class="metric"><small>2× ATR Stop</small><b>${f(x.stop,6)}</b></div><div class="metric"><small>Teknik</small><b>${x.s}/100</b></div><div class="metric"><small>Temel</small><b>N/A</b></div></div><p class="explain"><b>Yön gerekçeleri:</b> ${x.why.join(" · ")}</p><p class="muted">Kriptoda F/K ve PD/DD uygulanmaz; bu nedenle temel skor teknik + piyasa verileriyle ayrı tasarlanmalıdır.</p></div>`}
-function bist(){app.innerHTML=`<div class="panel"><h2>BIST Analiz</h2><input id="bsearch" class="search" value="THYAO" placeholder="Hisse kodu"><br><br><button onclick="loadBist()" class="controls">Hisseyi Analiz Et</button></div><div id="bistOut"><div class="panel"><div class="muted">BIST için canlı ve lisanslı veri kaynağı bağlandığında teknik + temel motoru burada çalışacaktır.</div></div></div>`}
-function loadBist(){let s=document.getElementById("bsearch").value.toUpperCase();document.getElementById("bistOut").innerHTML=`<div class="panel"><h2>${s}</h2><div class="grid"><div class="metric"><small>F/K</small><b>Veri kaynağı</b></div><div class="metric"><small>PD/DD</small><b>Veri kaynağı</b></div><div class="metric"><small>ROE</small><b>Veri kaynağı</b></div><div class="metric"><small>Teknik Skor</small><b>Bekliyor</b></div><div class="metric"><small>Temel Skor</small><b>Bekliyor</b></div><div class="metric"><small>Yön</small><b>Bekliyor</b></div></div><p class="explain">Bu alan bilerek sahte veri göstermiyor. Borsa İstanbul eşanlı verilerinin dağıtımı lisanslı veri dağıtıcılar üzerinden yapılıyor; gerçek F/K ve PD/DD için yetkili bir veri kaynağı bağlanması gerekiyor.</p></div>`}
-function dash(){app.innerHTML=`<div class="panel"><div class="hero"><div><div class="muted">AKKUŞ GELECEK</div><div class="big">Piyasa Merkezi</div><div class="muted">Anlık yön + teknik/temel analiz</div></div><div class="green direction">● CANLI</div></div></div><div class="panel"><h2>Hızlı Başlangıç</h2><table><tr><td>Bitcoin</td><td class="right">Çoklu teknik analiz</td></tr><tr><td>BIST</td><td class="right">Teknik + F/K + PD/DD + temel</td></tr><tr><td>Yön motoru</td><td class="right">0–100 skor</td></tr><tr><td>Alarm</td><td class="right">Güçlü sinyal altyapısı</td></tr></table></div><div class="panel"><h2>Analiz Motoru</h2><p class="explain">Teknik tarafta EMA/SMA, RSI, MACD, Bollinger, Stochastic, ADX, ATR, hacim, OBV, destek/direnç ve momentum birlikte puanlanacak. BIST tarafında buna F/K, PD/DD, kârlılık, büyüme, borçluluk ve bilanço trendleri eklenecek.</p><button onclick="tab('crypto')">Bitcoin'i analiz et →</button><br><br><button onclick="tab('bist')">BIST'i analiz et →</button></div>`}
-function watch(){app.innerHTML=`<div class="panel"><h2>Takip Listem</h2><p class="muted">Bu sürümde cihaz üzerinde liste altyapısı hazır. Üretim sürümünde favoriler, fiyat alarmı ve yön değişimi bildirimi eklenecek.</p></div>`}
-function tab(t){state.tab=t;tabs.forEach(x=>document.getElementById("n"+x[0].toUpperCase()+x.slice(1))?.classList.remove("active"));let id={dash:"nDash",crypto:"nCrypto",bist:"nBist",watch:"nWatch"}[t];document.getElementById(id).classList.add("active");({dash,crypto,bist,watch})[t]()}
+app.innerHTML=`<div class="panel"><h2>₿ Canlı Kripto Analizi</h2><div class="controls"><select id="sym"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>AVAXUSDT</option><option>LINKUSDT</option><option>SUIUSDT</option></select><select id="int"><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select><button class="wide" onclick="loadCrypto()">Canlı Analiz Et</button></div></div><div id="out"></div>`;loadCrypto()}
+async function loadCrypto(){let s=document.getElementById("sym").value,interval=document.getElementById("int").value;try{let raw=await get("klines",{symbol:s,interval,limit:260}),x=analyze(raw);document.getElementById("out").innerHTML=`<div class="panel"><div class="hero"><div><div class="muted">${s} · ${interval}</div><div class="big">${fmt(x.price,6)}</div></div><div class="${cls(x.dir)} direction">${x.dir}<div class="muted">Akkuş Skoru</div><div>${x.s}/100</div></div></div><br><div class="bar"><div class="fill" style="width:${x.s}%"></div></div><br><div class="grid"><div class="metric"><small>RSI</small><b>${fmt(x.rsi)}</b></div><div class="metric"><small>MACD</small><b>${fmt(x.macd,6)}</b></div><div class="metric"><small>ADX</small><b>${fmt(x.adx)}</b></div><div class="metric"><small>Stochastic</small><b>${fmt(x.stoch)}</b></div><div class="metric"><small>EMA 20</small><b>${fmt(x.e20,6)}</b></div><div class="metric"><small>EMA 200</small><b>${fmt(x.e200,6)}</b></div><div class="metric"><small>ATR</small><b>${fmt(x.atr,6)}</b></div><div class="metric"><small>2× ATR Stop</small><b>${fmt(x.stop,6)}</b></div><div class="metric"><small>Güncelleme</small><b>Canlı</b></div></div></div><div class="panel"><h2>🧠 Neden bu yön?</h2><p class="explain">${x.why.join(" · ")}</p></div>`}catch(e){document.getElementById("out").innerHTML='<div class="panel">Canlı veri alınamadı. İnternet bağlantını kontrol et.</div>'}}
+async function radar(){
+app.innerHTML=`<div class="panel"><h2>🔥 100X Radar</h2><p class="explain">Bu radar garanti vermez. Düşük piyasa değeri + momentum + hacim + teknik yapı açısından yüksek riskli adayları tarar.</p><button class="controls" onclick="runRadar()">Tarama Başlat</button></div><div id="rad"></div>`}
+async function runRadar(){let syms=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","AVAXUSDT","LINKUSDT","SUIUSDT","NEARUSDT","APTUSDT","ARBUSDT","OPUSDT","INJUSDT","SEIUSDT","TIAUSDT","ATOMUSDT","FILUSDT","AAVEUSDT"];let out=[];for(let s of syms){try{let raw=await get("klines",{symbol:s,interval:"4h",limit:220});let x=analyze(raw);out.push({s,x})}catch(e){}}out.sort((a,b)=>b.x.s-a.x.s);document.getElementById("rad").innerHTML=`<div class="panel"><h2>En güçlü teknik adaylar</h2><div class="list">${out.slice(0,10).map((z,i)=>`<div class="row"><div><b>${i+1}. ${z.s}</b><span class="pill">${z.x.dir}</span><div class="muted">RSI ${fmt(z.x.rsi)} · ADX ${fmt(z.x.adx)}</div></div><div class="score ${cls(z.x.dir)}">${z.x.s}/100</div></div>`).join("")}</div></div><div class="panel"><p class="small muted">Not: Bu V2 radarında market-cap/FDV/token unlock verisi henüz bağlı değildir. Bu nedenle sonuçlar “100X adayı” değil, teknik ön eleme olarak değerlendirilmelidir.</p></div>`}
+function bist(){app.innerHTML=`<div class="panel"><h2>🇹🇷 BIST</h2><p class="explain">BIST için gerçek zamanlı lisanslı veri kaynağı henüz bağlanmadı. Bu nedenle F/K ve PD/DD alanlarında sahte veri göstermiyoruz.</p><div class="grid"><div class="metric"><small>F/K</small><b>Bekliyor</b></div><div class="metric"><small>PD/DD</small><b>Bekliyor</b></div><div class="metric"><small>Teknik</small><b>Hazır</b></div></div></div>`}
+function dash(){app.innerHTML=`<div class="panel"><div class="hero"><div><div class="muted">AKKUŞ GELECEK V2</div><div class="big">Piyasa Merkezi</div><div class="muted">Canlı kripto + teknik motor</div></div><div class="green direction">● CANLI</div></div></div><div class="panel"><h2>Hızlı Başlangıç</h2><div class="list"><div class="row"><b>₿ BTC</b><button onclick="tab('crypto')">Analiz →</button></div><div class="row"><b>🔥 100X Radar</b><button onclick="tab('radar')">Tara →</button></div><div class="row"><b>🇹🇷 BIST</b><button onclick="tab('bist')">Aç →</button></div></div></div><div class="panel"><h2>V2 Analiz Motoru</h2><p class="explain">EMA trendi, RSI, MACD, ADX, Stochastic, ATR, Bollinger ve hacim birlikte puanlanır. Sonuç 0–100 Akkuş Skoru olarak gösterilir.</p></div>`}
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));document.getElementById({dash:"nDash",crypto:"nCrypto",radar:"nRadar",bist:"nBist"}[t]).classList.add("active");({dash,crypto,radar,bist})[t]()}
 dash();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
-</script>
-</body>
-</html>
+</script></body></html>
